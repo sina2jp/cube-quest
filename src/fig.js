@@ -13,7 +13,7 @@
   const UI = {
     back: ['Back one move', 'یک حرکت عقب'], next: ['Next move', 'حرکتِ بعد'], play: ['Play', 'پخش'], pause: ['Pause', 'مکث'],
     restart: ['Start again', 'از اول'], moved: ['Pieces out of place: %n of 20', 'قطعه‌های جابه‌جاشده: %n از ۲۰'],
-    turn: ['Turn', 'بچرخان'], undo: ['Undo', 'برگرد'], prime: ['Anticlockwise ′', 'خلافِ ساعت ′'],
+    turn: ['Turn', 'بچرخان'], undo: ['Undo', 'برگرد'], prime: ['Counterclockwise ′', 'خلافِ ساعت ′'],
     tap: ['Tap a picture step, or press ▶.', 'روی یک قدم بزن، یا ▶ را بزن.'],
   };
   let LANG = 'en';

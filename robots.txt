@@ -1,0 +1,6 @@
+# Cube Quest - everything may be crawled.
+# Note: crawlers only read robots.txt at a host's root (https://sina2jp.github.io/robots.txt), so this file
+# takes effect only if Cube Quest is served from its own domain one day. The sitemap is listed here for that case.
+User-agent: *
+Allow: /
+Sitemap: https://sina2jp.github.io/cube-quest/sitemap.xml

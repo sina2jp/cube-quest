@@ -6,6 +6,9 @@
    The list is short on purpose: four classics, one picture cube, and four themed looks of our own. Each
    themed look keeps the six usual colour families (white, yellow, green, blue, red, orange), so the colour
    names in the lessons and hints still fit whichever one you pick.
+   `cue` gives the light styles their own outline colours (glowing piece, layer to turn) and tint, dark enough to stand
+   out on a light cube and light enough on the dark stage (3:1 both ways); the others use gold, blue and a white tint.
+   Stickerless has almost no gaps for an outline to show in, so it also tints the layer that is about to turn.
    `orient: true` marks the styles whose picture only looks right when the centre is the right way up: that is
    the extra lesson about picture cubes. Plain <script>: sets window.CQ.STYLES.
 */
@@ -92,14 +95,14 @@ g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=W*.03;g.strokeRect(W*.05,W*.05
 
 const STY=[
 {id:'classic',n:['Classic','کلاسیک'],mode:'color',body:'#141414',c:{W:'#ffffff',Y:'#ffd500',G:'#009b48',B:'#0046ad',R:'#b71234',O:'#ff5800'}},
-{id:'stickerless',n:['Stickerless','بدون برچسب'],mode:'color',body:'#1b1b1b',hs:.485,rad:.05,rough:.3,c:{W:'#f7f7f7',Y:'#ffe11a',G:'#00c853',B:'#1e6bff',R:'#ff2d3d',O:'#ff8a00'}},
-{id:'pastel',n:['Pastel','پاستلی'],mode:'color',body:'#efe9dd',c:{W:'#ffffff',Y:'#fff1a1',G:'#b9e8c8',B:'#bcd2ff',R:'#ffbcc4',O:'#ffd5ad'}},
-{id:'colorblind',n:['Colour-blind friendly','مناسبِ کوررنگی'],mode:'pattern',body:'#141414',pat:drawCB},
-{id:'citadel',n:['Desert citadel','ارگِ صحرا'],mode:'pattern',body:'#2a1a0d',rough:.5,pat:drawCitadel},
-{id:'jade',n:['Jade temple','معبدِ یشم'],mode:'pattern',body:'#0b0e12',rough:.35,pat:drawJade},
-{id:'forest',n:['Forest temple','معبدِ جنگل'],mode:'pattern',body:'#2a1c10',rough:.8,pat:drawForest},
+{id:'stickerless',n:['Stickerless','بدون برچسب'],mode:'color',body:'#1b1b1b',cue:{tintOpacity:.5,layerTint:'#35d6ff',layerTintOpacity:.3},hs:.485,rad:.05,rough:.3,c:{W:'#f7f7f7',Y:'#ffe11a',G:'#00c853',B:'#1e6bff',R:'#ff2d3d',O:'#ff8a00'}},
+{id:'pastel',n:['Pastel','پاستلی'],mode:'color',body:'#efe9dd',cue:{glow:'#c41c74',turn:'#2a5ee8',tint:'#c41c74',tintOpacity:.32},c:{W:'#ffffff',Y:'#fff1a1',G:'#b9e8c8',B:'#bcd2ff',R:'#ffbcc4',O:'#ffd5ad'}},
+{id:'colorblind',n:['Color-blind friendly','مناسبِ کوررنگی'],mode:'pattern',body:'#141414',pat:drawCB},
+{id:'citadel',cue:{glow:'#ffcc55'},n:['Desert citadel','ارگِ صحرا'],mode:'pattern',body:'#2a1a0d',rough:.5,pat:drawCitadel},
+{id:'jade',cue:{glow:'#ffcc55'},n:['Jade temple','معبدِ یشم'],mode:'pattern',body:'#0b0e12',rough:.35,pat:drawJade},
+{id:'forest',cue:{glow:'#ffcc55'},n:['Forest temple','معبدِ جنگل'],mode:'pattern',body:'#2a1c10',rough:.8,pat:drawForest},
 {id:'neonsunset',n:['Neon sunset','غروبِ نئون'],mode:'pattern',body:'#120a22',rough:.3,pat:drawNeon},
-{id:'panda',n:['Panda garden','باغِ پانداها'],mode:'tile',orient:true,body:'#f3f3f0',hs:.475,rad:.05,face:drawPanda}];
+{id:'panda',n:['Panda garden','باغِ پانداها'],mode:'tile',orient:true,body:'#f3f3f0',cue:{glow:'#c41c74',turn:'#2a5ee8',tint:'#c41c74',tintOpacity:.32},hs:.475,rad:.05,face:drawPanda}];
 
 function preview(st){const [c,g]=cnv(168);g.fillStyle=st.body;g.fillRect(0,0,168,168);
 if(st.mode==='tile'){g.drawImage(st.face('F',336),6,6,156,156);g.strokeStyle=st.body;g.lineWidth=5;g.beginPath();for(let k=1;k<3;k++){g.moveTo(6+k*52,6);g.lineTo(6+k*52,162);g.moveTo(6,6+k*52);g.lineTo(162,6+k*52)}g.stroke()}

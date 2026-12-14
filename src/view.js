@@ -52,15 +52,27 @@
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
     const ray = new THREE.Raycaster();
     const m4 = new THREE.Matrix4();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x27304f, 0.95));
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x27304f, 0.95); scene.add(hemi);
     const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(5, 8, 6); scene.add(key);
     const fill = new THREE.DirectionalLight(0xc8d8ff, 0.3); fill.position.set(-6, -4, -5); scene.add(fill);
+    // The lights turn with the view, so whichever side faces the kid is lit as the front is in the standard view.
+    // Lights fixed in the room washed out the face that looked into them once the view was turned (a pale, "see-through"
+    // side), and left the white face grey-blue when seen from below.
+    let layerTint = false;
+    const LIGHTS = [hemi, key, fill].map((l) => ({ l, home: l.position.clone() }));
+    const stdCam = new THREE.PerspectiveCamera();
 
     const bodyGeo = new THREE.BoxGeometry(0.97, 0.97, 0.97);
     const haloGeo = new THREE.BoxGeometry(1.12, 1.12, 1.12);
     const haloMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf4a922).convertSRGBToLinear(), side: THREE.BackSide });
     const turnGeo = new THREE.BoxGeometry(1.07, 1.07, 1.07);
     const turnMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x35d6ff).convertSRGBToLinear(), side: THREE.BackSide });
+    // A glowing piece also lights up: a see-through square on the middle of each of its stickers. The outline alone shows
+    // only in the thin gaps between pieces (hardly at all on big stickers or a light cube); the sticker's own rim stays
+    // untouched so the outline keeps its contrast. Colours per style: styles.js `cue`.
+    const tintGeos = [[1.004, 0.62, 0.62], [0.62, 1.004, 0.62], [0.62, 0.62, 1.004]].map((d) => new THREE.BoxGeometry(...d));
+    const tintMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false });
+    const layerTintMat = new THREE.MeshBasicMaterial({ color: 0x35d6ff, transparent: true, opacity: 0.3, depthWrite: false });
     const arrowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x35d6ff).convertSRGBToLinear() });
     let arrow = null;
     const pieces = [];           // one per cubie, in the model's order
@@ -72,7 +84,11 @@
       const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.55 }));
       const halo = new THREE.Mesh(haloGeo, haloMat); halo.visible = false;
       const halo2 = new THREE.Mesh(turnGeo, turnMat); halo2.visible = false;
-      g.add(body); g.add(halo); g.add(halo2);
+      const tint = new THREE.Group(); tint.visible = false;
+      for (const geo of tintGeos) tint.add(new THREE.Mesh(geo, tintMat));
+      const tint2 = new THREE.Group(); tint2.visible = false;
+      for (const geo of tintGeos) tint2.add(new THREE.Mesh(geo, layerTintMat));
+      g.add(body); g.add(halo); g.add(halo2); g.add(tint); g.add(tint2);
       const stickers = [];
       for (const f of Object.keys(FACE_DIR)) {
         const dir = FACE_DIR[f];
@@ -83,13 +99,20 @@
       }
       g.position.set(cubie.home[0], cubie.home[1], cubie.home[2]);
       scene.add(g);
-      pieces.push({ i, g, body, halo, halo2, stickers });
+      pieces.push({ i, g, body, halo, halo2, tint, tint2, stickers });
     });
 
     function applyStyle(id) {
       const st = (CQ.STYLES || []).find((s) => s.id === id) || (CQ.STYLES || [])[0];
       if (!st) return;
       view.style = st;
+      const cue = st.cue || {};
+      haloMat.color.set(cue.glow || '#f4a922').convertSRGBToLinear();
+      turnMat.color.set(cue.turn || '#35d6ff').convertSRGBToLinear();
+      tintMat.color.set(cue.tint || '#ffffff').convertSRGBToLinear();
+      tintMat.opacity = cue.tintOpacity || 0.4;
+      layerTint = !!cue.layerTint;
+      if (layerTint) { layerTintMat.color.set(cue.layerTint).convertSRGBToLinear(); layerTintMat.opacity = cue.layerTintOpacity || 0.3; }
       Object.values(faceMats).forEach((m) => m.dispose());
       Object.values(faceTex).forEach((t) => t.dispose());
       faceMats = {}; faceTex = {};
@@ -151,7 +174,9 @@
         m4.set(o[0], o[1], o[2], 0, o[3], o[4], o[5], 0, o[6], o[7], o[8], 0, 0, 0, 0, 1);
         p.g.quaternion.setFromRotationMatrix(m4);
         p.halo.visible = view.glow.has(i);
+        p.tint.visible = view.glow.has(i);
         p.halo2.visible = !view.glow.has(i) && view.turn.has(i);
+        p.tint2.visible = layerTint && p.halo2.visible;
       });
       view.needs = true;
     }
@@ -160,7 +185,12 @@
       const a = camera.aspect || 1;
       const r = (a < 1 ? 13.2 / Math.max(a, 0.55) : 13.2) * 1.1;   // a little room round the cube for the turn arrow
       camera.position.set(r * Math.cos(view.phi) * Math.sin(view.theta), r * Math.sin(view.phi), r * Math.cos(view.phi) * Math.cos(view.theta));
-      camera.lookAt(0, a < 1 ? -0.75 : -0.35, 0);
+      const look = new THREE.Vector3(0, a < 1 ? -0.75 : -0.35, 0);
+      camera.lookAt(look);
+      stdCam.position.set(Math.cos(0.5) * Math.sin(0.62), Math.sin(0.5), Math.cos(0.5) * Math.cos(0.62)).multiplyScalar(r);
+      stdCam.lookAt(look);
+      const turnQ = camera.quaternion.clone().multiply(stdCam.quaternion.clone().invert());
+      for (const { l, home } of LIGHTS) l.position.copy(home).applyQuaternion(turnQ);
       if (view.arrowMove) buildArrow(view.arrowMove);
       if (view.handMove) { view.needs = true; requestAnimationFrame(() => drawHand()); }
       view.needs = true;
@@ -242,7 +272,7 @@
           const got = dragToMove({ piece: { i }, point, normal: n }, dx, dy);
           if (!got || got[0] !== m[1] || (m[2] !== '2' && got !== move)) continue;
           const score = facing * len * (c.p.filter((v) => v === 0).length + 1);
-          if (!best || score > best.score) best = { score, x: a[0] + r.left - sr.left, y: a[1] + r.top - sr.top, dx, dy };
+          if (!best || score > best.score) best = { score, x: a[0] + r.left - sr.left, y: a[1] + r.top - sr.top, dx, dy, mv: got, face: n, ax, layer };
         }
       });
       return best;
@@ -250,6 +280,7 @@
     function drawHand() {
       handSvg.textContent = '';
       const h = view.handMove && !view.busy ? swipeHint(view.handMove) : null;
+      view.handAt = h;                     // where the dot starts and which way it goes (a swipe near it follows it)
       if (!h) { handSvg.style.display = 'none'; return; }
       handSvg.style.display = '';
       const x2 = h.x + h.dx, y2 = h.y + h.dy;
@@ -272,6 +303,25 @@
       return ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][((Math.round(a / 45) % 8) + 8) % 8];
     }
 
+    /** On a small screen the cube's top edge sat right under the buttons over the stage (Scramble, Undo, Reset, Hints),
+        where a touch meant for the cube could land on a button (Chrome moves a touch that close onto it). Then the
+        picture slides down until the cube, seen from the standard view, is clear of them, but never off the bottom. */
+    function clearOfButtons(w, h) {
+      camera.clearViewOffset();
+      const tools = stage.querySelector('#tools');
+      if (!tools || !tools.offsetHeight) return;
+      const free = tools.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top + 16;
+      const was = [view.theta, view.phi];
+      view.theta = 0.62; view.phi = 0.5; placeCamera(); camera.updateMatrixWorld();
+      let top = Infinity, bottom = -Infinity;
+      for (const x of [-1.5, 1.5]) for (const y of [-1.5, 1.5]) for (const z of [-1.5, 1.5]) {
+        const q = new THREE.Vector3(x, y, z).project(camera), py = (1 - q.y) / 2 * h;
+        top = Math.min(top, py); bottom = Math.max(bottom, py);
+      }
+      [view.theta, view.phi] = was; placeCamera();
+      const d = Math.min(free - top, h - 8 - bottom);
+      if (d > 0) camera.setViewOffset(w, h, 0, -d, w, h);
+    }
     function resize() {
       const el = canvas.parentElement;
       const w = el.clientWidth, h = el.clientHeight;
@@ -280,6 +330,7 @@
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       placeCamera();
+      clearOfButtons(w, h);
       if (view.handMove) requestAnimationFrame(() => drawHand());
     }
 
@@ -287,6 +338,7 @@
 
     /** Animates one move, then applies it to the model. */
     function animate(move, ms) {
+      ms = Math.max(1, Math.min(5000, Number(ms) || 1));    // whatever the speed setting says, a turn always ends
       return new Promise((done) => {
         const m = /^([UDFBRLMESxyz])(['2]?)$/.exec(move);
         if (!m) { done(); return; }
@@ -348,14 +400,22 @@
     }
 
     // ---- dragging ---------------------------------------------------------
+    // At rest the cube is a 3x3x3 box, so where the ray meets that box says which piece and which face was grabbed.
+    // The black lines between stickers (a quarter of the cube) and the seams between pieces count as that piece too.
+    const BOX = new THREE.Box3(new THREE.Vector3(-1.5, -1.5, -1.5), new THREE.Vector3(1.5, 1.5, 1.5));
     function hit(ev) {
       const r = canvas.getBoundingClientRect();
       const v = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(v, camera);
-      const h = ray.intersectObjects(stickerMeshes, false)[0];
-      if (!h) return null;
-      const normal = h.object.getWorldDirection(new THREE.Vector3()).round();
-      return { piece: h.object.userData.piece, point: h.point, normal: [normal.x, normal.y, normal.z] };
+      const point = ray.ray.intersectBox(BOX, new THREE.Vector3());
+      if (!point) return null;
+      const q = point.toArray();
+      const ax = [0, 1, 2].reduce((b, a) => (Math.abs(q[a]) > Math.abs(q[b]) ? a : b), 0);
+      const normal = [0, 0, 0];
+      normal[ax] = Math.sign(q[ax]);
+      const cell = q.map((x, a) => (a === ax ? normal[a] : Math.max(-1, Math.min(1, Math.round(x)))));
+      const i = view.state.cubies.findIndex((c) => c.p[0] === cell[0] && c.p[1] === cell[1] && c.p[2] === cell[2]);
+      return i < 0 ? null : { piece: pieces[i], point, normal };
     }
     const project = (v3) => {
       const p = v3.clone().project(camera);
@@ -399,14 +459,25 @@
       return dir > 0 ? LETTER[1] : LETTER[0];
     }
 
-    let down = null, orbiting = false, lastX = 0, lastY = 0, moved = false, tapHit = null, tapX = 0, tapY = 0;
+    let down = null, orbiting = false, lastX = 0, lastY = 0, moved = false, tapHit = null, tapX = 0, tapY = 0, late = null, snap = null;
+    // While a hint dot is showing, a swipe that starts near the dot's start (or anywhere on the dot's own strip) and goes
+    // its way makes the hinted move, whatever is right under the finger: the dot often sits on a thin strip of a side face
+    // (front or back turns), and a finger a little off it turned a middle layer; at a corner of the strip an upward swipe
+    // could read as a turn of the bottom row. Without a dot, swipes work exactly as before.
+    const SNAP_PX = 45, SNAP_COS = Math.cos(40 * Math.PI / 180);
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', (ev) => {
       canvas.setPointerCapture(ev.pointerId);
       lastX = ev.clientX; lastY = ev.clientY; moved = false;
       down = view.busy ? null : hit(ev);
+      // a swipe that starts while a turn is still finishing waits for it, instead of spinning the camera
+      late = view.busy ? { clientX: ev.clientX, clientY: ev.clientY } : null;
       tapHit = down; tapX = ev.clientX; tapY = ev.clientY;
-      orbiting = !down;
+      const h = !view.busy && view.handAt, sr = stage.getBoundingClientRect();
+      // near the dot, or anywhere on the dot's own strip (the hinted layer, on the face the dot is on)
+      const onStrip = h && down && down.normal.every((v, i) => v === h.face[i]) && view.state.cubies[down.piece.i].p[h.ax] === h.layer;
+      snap = h && (onStrip || Math.hypot(ev.clientX - sr.left - h.x, ev.clientY - sr.top - h.y) <= SNAP_PX) ? h : null;
+      orbiting = !down && !late && !snap;
     });
     canvas.addEventListener('pointermove', (ev) => {
       const dx = ev.clientX - lastX, dy = ev.clientY - lastY;
@@ -419,6 +490,19 @@
         moved = true;
         return;
       }
+      if (snap) {
+        if (Math.hypot(dx, dy) < 10) return;
+        const h = snap;
+        snap = null;
+        if ((dx * h.dx + dy * h.dy) / (Math.hypot(dx, dy) * Math.hypot(h.dx, h.dy)) >= SNAP_COS) {
+          down = null; tapHit = null;
+          view.onDrag && view.onDrag(h.mv);
+          run([h.mv]);
+          return;
+        }
+        if (!down) { orbiting = true; return; }     // not the hinted swipe and not on the cube: turn the view, as before
+      }
+      if (!down && late && !view.busy) { down = hit(late); late = null; }
       if (!down) return;
       if (Math.hypot(dx, dy) < 10) return;
       const move = dragToMove(down, dx, dy);
@@ -429,7 +513,7 @@
         run([move]);
       }
     });
-    const end = () => { down = null; orbiting = false; tapHit = null; };
+    const end = () => { down = null; orbiting = false; tapHit = null; late = null; snap = null; };
     // a press and release without dragging is a tap on a piece
     canvas.addEventListener('pointerup', (ev) => {
       if (tapHit && down && Math.hypot(ev.clientX - tapX, ev.clientY - tapY) < 8 && view.onTap) view.onTap(tapHit.piece.i);
@@ -455,6 +539,8 @@
       /** Stops automatic moves that have not started yet (the one turning now finishes). */
       cancelAuto() { view.queue = view.queue.filter((q) => q.done || !(q.opts.auto || q.opts.slow)); },
       reset(state) { view.state = state; sync(); },
+      /** Back to the standard view (a new lesson starts here). */
+      resetCamera() { view.theta = 0.62; view.phi = 0.5; placeCamera(); },
       isBusy: () => view.busy,
       debug: { camera, project, dragToMove },
     });

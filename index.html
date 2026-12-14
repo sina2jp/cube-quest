@@ -1,20 +1,40 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cube Quest — learn the cube, and why it works</title>
-<meta name="description" content="A friendly course for the 3x3 cube: every step explains why the moves work, not just what to press. English and Farsi.">
+<title>Cube Quest — learn to solve the 3x3 cube, step by step</title>
+<meta name="description" content="Free, picture-first lessons that teach kids 8+ and beginners to solve the 3x3 cube step by step, with a cat coach and hints. No sign-up. English and Farsi.">
+<link rel="canonical" href="https://sina2jp.github.io/cube-quest/">
 <meta name="theme-color" content="#101a2a">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Cube Quest">
 <link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cube Quest">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://sina2jp.github.io/cube-quest/">
+<meta property="og:title" content="Cube Quest — learn to solve the cube, step by step">
+<meta property="og:description" content="Free lessons for kids 8+ and beginners: make every move yourself on a 3D cube, with hints from Simin the cat. No sign-up. English and Farsi.">
+<meta property="og:image" content="https://sina2jp.github.io/cube-quest/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3x3 cube with a white swipe dot, Simin the cat, and the words: Cube Quest, learn to solve the cube, step by step.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cube Quest — learn to solve the cube, step by step">
+<meta name="twitter:description" content="Free lessons for kids 8+ and beginners: make every move yourself on a 3D cube, with hints from Simin the cat. No sign-up.">
+<meta name="twitter:image" content="https://sina2jp.github.io/cube-quest/share.png">
+<meta name="twitter:image:alt" content="A 3x3 cube with a white swipe dot, Simin the cat, and the words: Cube Quest, learn to solve the cube, step by step.">
 <style>
 :root{
   --bg:#0e1626; --bg2:#152136; --ink:#eef3fb; --mut:#9fb0c9; --line:#273549;
   --card:#172338; --gold:#f4a922; --good:#8ad7a0; --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
-html[dir=rtl] body{font-family:Vazirmatn,Tahoma,var(--font)}
+html[dir=rtl]{--font:Tahoma,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#1d2c47,var(--bg));color:var(--ink);font:16px/1.55 var(--font);overflow:hidden}
+body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#1d2c47,var(--bg)) no-repeat var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow:hidden}
 #app{height:100%;display:grid;grid-template-rows:auto 1fr;max-width:1400px;margin:auto}
 header{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
 #brand{font:700 20px/1 var(--font);letter-spacing:.01em}
@@ -31,6 +51,7 @@ main{display:grid;grid-template-columns:1fr 420px;gap:12px;padding:0 14px 14px;m
 #msg{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(10,16,28,.86);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:0}
 #msg:empty{display:none}
 #tools{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+html[dir=rtl] #tools{left:auto;right:12px}
 #panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;overflow:auto}
 #panel h2{font-size:22px;margin:.2em 0 .5em}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
@@ -54,7 +75,7 @@ code.alg{background:#0b1322;border:1px solid var(--line);border-radius:8px;paddi
 #sheet{position:fixed;inset:0;background:rgba(6,10,18,.72);display:grid;place-items:center;padding:16px;z-index:40}
 #sheet[hidden]{display:none}
 #sheetCard{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:16px 18px}
-#sheetHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#sheetHead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;z-index:2;background:var(--card);margin:-16px -18px 10px;padding:16px 18px 6px}
 .stylegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .stylecard{display:grid;gap:6px;justify-items:center;background:#101c2f;border:1px solid var(--line);border-radius:14px;padding:8px;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .stylecard.on{border-color:var(--gold)}
@@ -64,7 +85,7 @@ code.alg{background:#0b1322;border:1px solid var(--line);border-radius:8px;paddi
 .mapitem.done{border-color:var(--good)}
 .mapitem.cur{border-color:var(--gold);font-weight:600}
 #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
-#confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall 2.6s ease-in forwards}
+#confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(620deg)}}
 /* the path inside a lesson */
 .stones{display:flex;align-items:center;gap:0;margin:8px 0 2px;flex-wrap:wrap;row-gap:6px}
@@ -101,9 +122,9 @@ code.alg{background:#0b1322;border:1px solid var(--line);border-radius:8px;paddi
 .node.done .dot{background:var(--good);border-color:var(--good);color:#0b2414}
 .node.done{border-inline-start-color:var(--good)}
 .node.cur .dot{border-color:var(--gold);color:var(--ink);box-shadow:0 0 0 5px rgba(244,169,34,.25)}
-.node.later{opacity:.55}
+.node.later{opacity:.75}
 .node.later .dot::after{content:'🔒';position:absolute;font-size:11px;margin:22px 0 0 22px}
-.stone.later{opacity:.5}
+.stone.later{opacity:.75}
 .node.up:not(.cur) .dot{border-color:#35d6ff;color:#35d6ff}
 .ntext{display:grid;flex:1}
 .ntext small{color:var(--mut);font-size:12px}
@@ -130,7 +151,7 @@ html[dir=rtl] #coach.card.win{border-right-color:var(--good)}
 .opt{background:#16263f;border:2px solid var(--line);color:var(--ink);border-radius:14px;padding:14px 10px;font:700 17px/1.2 var(--font);cursor:pointer}
 .opt:hover{border-color:#35d6ff}
 .btn.lg{font-size:17px;padding:12px 22px;min-height:48px}
-.hand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.hand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible;filter:drop-shadow(0 0 1px #0b1220) drop-shadow(0 0 1px #0b1220) drop-shadow(0 0 1px #0b1220)}
 .checks .state{margin-inline-start:auto;color:#35d6ff;font-size:12px}
 @media (max-width:900px){.big{font-size:20px}}
 table.keys{border-collapse:collapse;width:100%;margin:4px 0 12px}
@@ -140,9 +161,14 @@ kbd{display:inline-block;background:#16263f;border:1px solid var(--line);border-
 .switch{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer;padding:8px 0}
 .switch input{width:22px;height:22px;accent-color:#35d6ff}
 /* coach */
-#coach{background:#0f1b2e;border:1px solid var(--line);border-left:4px solid #35d6ff;border-radius:14px;padding:10px 14px;display:grid;gap:6px}
+#coach{position:relative;background:#0f1b2e;border:1px solid var(--line);border-left:4px solid #35d6ff;border-radius:14px;padding:10px 14px;display:grid;gap:6px}
 html[dir=rtl] #coach{border-left:1px solid var(--line);border-right:4px solid #35d6ff}
 #coach[hidden]{display:none}
+#coach.simin{padding-inline-end:84px}
+#coach > .cat{position:absolute;top:12px;inset-inline-end:14px;pointer-events:none}
+#coach > .cat svg{width:56px;height:56px}
+@media (prefers-reduced-motion:no-preference){#coach > .cat svg{animation:siminbob 1.4s ease-in-out infinite}}
+@keyframes siminbob{50%{transform:translateY(-4px) rotate(-5deg)}}
 .ctitle{color:#35d6ff;font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .ctext{margin:0;font-size:15px;white-space:pre-line}
 .chint{color:var(--mut);font-size:12px}
@@ -189,12 +215,56 @@ html[dir=rtl] #coach{border-left:1px solid var(--line);border-right:4px solid #3
   #app{height:auto;min-height:100%}
 }
 @media (prefers-reduced-motion:reduce){#confetti i{animation:none;display:none}}
+/* wide screens: the step card keeps one height, so the cube never shrinks or jumps between steps and the buttons sit clear of the bottom edge */
+@media (min-width:901px) and (min-height:501px){
+  #coach{min-height:clamp(180px,32vh,270px);align-content:start}
+}
+@media (min-width:901px) and (min-height:501px) and (any-pointer:coarse){
+  #coach{min-height:clamp(200px,33vh,290px)}
+}
+/* phones: every sentence a kid reads is at least 16px */
+@media (max-width:900px){
+  .sub,.ctext,.figcap,#msg,table.keys td,.switch,.ntext small,.milestone small,.stonegoal,.more summary{font-size:16px}
+}
+/* touch screens: every control is at least 44x44 (the stones keep their 30px look, the tap area grows) */
+@media (any-pointer:coarse){
+  .btn,.btn.small{min-height:44px}
+  #lang{min-width:44px}
+  .chip.big,.chip.wide{min-height:44px;min-width:44px}
+  .more summary{padding:12px 0}
+  .figslider input[type=range]{height:44px}
+  .stone{position:relative;z-index:0;width:44px;height:44px;border:0;border-radius:0}
+  .stone,.stone.done,.stone.cur{background:transparent;box-shadow:none}
+  .stone::before{content:'';position:absolute;inset:7px;z-index:-1;border-radius:50%;border:2px solid var(--line);background:#101c2f}
+  .stone.done::before{border-color:var(--good);background:var(--good)}
+  .stone.cur::before{border-color:var(--gold);box-shadow:0 0 0 4px rgba(244,169,34,.22)}
+  .link{margin:0 -7px;pointer-events:none}
+}
+/* phones on their side: the cube on the left, the step card and the lesson on the right */
+@media (orientation:landscape) and (max-height:500px){
+  body{overflow:hidden}
+  #app{height:100%;min-height:0}
+  header{padding:6px 14px}
+  main{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);padding:0 14px 10px;overflow-y:auto}
+  #left{display:contents}
+  #stage{grid-column:1;grid-row:1 / 3;min-height:0}
+  #coach{grid-column:2;grid-row:1}
+  #panel{grid-column:2;grid-row:2;min-height:0}
+}
+.pfoot{display:flex;justify-content:center;margin-top:10px}
+.linkbtn{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.sec a{color:#7cc5ff}
+.morequests{margin:18px 0 4px;text-align:center;font-size:14px}
+.morequests a{display:inline-block;padding:12px 8px;color:var(--mut)}
+#tools[hidden]{display:none}
+#msg .nocube{display:grid;gap:8px;justify-items:start}
+#msg .nocube p{margin:0}
 </style>
 </head><body>
 <div id="app">
   <header>
     <span id="brand">Cube Quest</span>
-    <span id="tagline">Learn the cube, and why it works</span>
+    <span id="tagline">Learn to solve the cube, step by step</span>
     <button class="btn" id="mapBtn">Lessons</button>
     <button class="btn" id="stylesBtn">Styles</button>
     <button class="btn" id="keysBtn">Keys</button>
@@ -214,7 +284,7 @@ html[dir=rtl] #coach{border-left:1px solid var(--line);border-right:4px solid #3
     </div>
     <div id="coach" role="status" aria-live="polite" hidden></div>
     </div>
-    <div id="panel"></div>
+    <div id="panel" hidden></div>
   </main>
 </div>
 <div id="sheet" hidden>
@@ -224,7 +294,7 @@ html[dir=rtl] #coach{border-left:1px solid var(--line);border-right:4px solid #3
   </div>
 </div>
 <div id="confetti"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three.min.js"></script>
 <script src="src/cube.js"></script>
 <script src="src/solve.js"></script>
 <script src="src/styles.js"></script>

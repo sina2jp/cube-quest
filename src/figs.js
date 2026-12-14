@@ -26,15 +26,15 @@
     "D'": L('D′: the bottom turns the other way, so the front goes to the left.', 'D′: پایین برعکس می‌چرخد و جلو به چپ می‌رود.'),
     D2: L('D2: half a turn of the bottom layer.', 'D2: نیم‌دورِ لایه‌ی پایین.'),
     F: L('F: the front face turns clockwise, like a steering wheel turning right.', 'F: وجهِ جلو در جهتِ ساعت می‌چرخد، مثلِ فرمانی که به راست می‌پیچد.'),
-    "F'": L('F′: the front face turns anticlockwise, like a steering wheel turning left.', 'F′: وجهِ جلو خلافِ ساعت می‌چرخد، مثلِ فرمانی که به چپ می‌پیچد.'),
+    "F'": L('F′: the front face turns counterclockwise, like a steering wheel turning left.', 'F′: وجهِ جلو خلافِ ساعت می‌چرخد، مثلِ فرمانی که به چپ می‌پیچد.'),
     F2: L('F2: half a turn of the front face.', 'F2: نیم‌دورِ وجهِ جلو.'),
     B: L('B: the back face turns. Seen from the front, its top row goes to the left.', 'B: وجهِ پشت می‌چرخد. از جلو که ببینی، ردیفِ بالایش به چپ می‌رود.'),
     "B'": L('B′: the back face turns the other way. Seen from the front, its top row goes to the right.', 'B′: پشت برعکس می‌چرخد. از جلو، ردیفِ بالایش به راست می‌رود.'),
     B2: L('B2: half a turn of the back face.', 'B2: نیم‌دورِ وجهِ پشت.'),
     R: L('R: the right side turns so its front goes up and away from you.', 'R: سمتِ راست می‌چرخد و جلویش بالا می‌رود و از تو دور می‌شود.'),
-    "R'": L('R′: the right side turns towards you: its top comes down to the front.', 'R′: سمتِ راست به طرفِ تو می‌چرخد و بالایش به جلو پایین می‌آید.'),
+    "R'": L('R′: the right side turns toward you: its top comes down to the front.', 'R′: سمتِ راست به طرفِ تو می‌چرخد و بالایش به جلو پایین می‌آید.'),
     R2: L('R2: half a turn of the right side.', 'R2: نیم‌دورِ سمتِ راست.'),
-    L: L('L: the left side turns so its top comes towards you.', 'L: سمتِ چپ می‌چرخد و بالایش به طرفِ تو می‌آید.'),
+    L: L('L: the left side turns so its top comes toward you.', 'L: سمتِ چپ می‌چرخد و بالایش به طرفِ تو می‌آید.'),
     "L'": L('L′: the left side turns so its front goes up and away from you.', 'L′: سمتِ چپ می‌چرخد و جلویش بالا می‌رود و از تو دور می‌شود.'),
     L2: L('L2: half a turn of the left side.', 'L2: نیم‌دورِ سمتِ چپ.'),
   };
@@ -42,13 +42,13 @@
   const FIGS = {
     pieces: {
       view: 'iso', seq: 'R', focus: [
-        { label: L('6 centres', '۶ مرکز'), pick: isKind(1) },
+        { label: L('6 centers', '۶ مرکز'), pick: isKind(1) },
         { label: L('12 edges', '۱۲ لبه'), pick: isKind(2) },
         { label: L('8 corners', '۸ گوشه'), pick: isKind(3) },
       ],
       caps: [
-        [0, L('Tap a kind to light it up. ▶ turns R.', 'روی یک جور بزن تا روشن شود. ▶ یعنی R.')],
-        [1, L('Corners stay corners. The centre only spins.', 'گوشه گوشه می‌ماند. مرکز فقط دورِ خودش می‌چرخد.')],
+        [0, L('Tap a kind to light it up. ▶ turns the right side.', 'روی یک جور بزن تا روشن شود. ▶ سمتِ راست را می‌چرخاند.')],
+        [1, L('Corners stay corners. The center only spins.', 'گوشه گوشه می‌ماند. مرکز فقط دورِ خودش می‌چرخد.')],
       ],
     },
     letters: { kind: 'letters', desc: MOVE_DESC },
@@ -64,59 +64,67 @@
     'cross-why': {
       view: 'iso', setup: 'F2 U', seq: "U' F2", track: ['DF'],
       caps: [
-        [0, L('The white–green edge is on top, but it is not above the green centre.', 'لبه‌ی سفید–سبز بالاست، ولی بالای مرکزِ سبز نیست.')],
+        [0, L('The white–green edge is on top, but it is not above the green center.', 'لبه‌ی سفید–سبز بالاست، ولی بالای مرکزِ سبز نیست.')],
         [1, L('Spin the top: now green sits right above green.', 'بالا را بچرخان: حالا سبز درست بالای سبز است.')],
         [2, L('F2 drops it straight down. White meets white, green meets green: home.', 'F2 آن را صاف پایین می‌آورد. سفید کنارِ سفید، سبز کنارِ سبز: خانه.')],
       ],
     },
     'cross-four': {
-      view: 'iso', setup: "F2 U' R2", groups: [
+      view: 'iso', setup: "R2 F' U F' U' R2", groups: [
         { moves: 'R2', label: L('Back up', 'برگرد بالا'), color: PURPLE },
         { moves: 'U', label: L('Line up', 'هم‌راستا کن'), color: CY },
         { moves: 'F2', label: L('Drop in', 'بینداز پایین'), color: GR },
-      ], track: ['DF'],
+        { moves: "F' U' F", label: L('Lift it out', 'بیرونش بیاور'), color: PURPLE },
+        { moves: 'R2', label: L('Drop in', 'بینداز پایین'), color: GR },
+      ], track: ['DF', 'DR'],
       caps: [
-        [0, L('The green edge is at the bottom, but in red’s slot. Wrong home.', 'لبه‌ی سبز پایین است، ولی در جای قرمز. خانه‌ی اشتباه.')],
+        [0, L('The green edge is at the bottom, but in orange’s slot. Wrong home.', 'لبه‌ی سبز پایین است، ولی در جای نارنجی. خانه‌ی اشتباه.')],
         [1, L('Two turns of that side send it back up to the top.', 'دو چرخشِ همان طرف آن را به بالا برمی‌گرداند.')],
         [2, L('Spin the top until it is above green.', 'بالا را بچرخان تا بالای سبز بیاید.')],
-        [3, L('Now drop it in properly. Backwards first was the fast way forwards.', 'حالا درست بیندازش پایین. اول عقب‌رفتن، راهِ سریعِ جلورفتن بود.')],
+        [3, L('Now drop it in properly. Going backward first was the fast way forward.', 'حالا درست بیندازش پایین. اول عقب‌رفتن، راهِ سریعِ جلورفتن بود.')],
+        [4, L('F′ lifts the white–orange edge to the top, white side up. Green comes up for a moment too.', 'F′ لبه‌ی سفید–نارنجی را با سفیدِ رو به بالا بالا می‌آورد. سبز هم یک لحظه بالا می‌آید.')],
+        [5, L('Turn the top: now it sits over its own center.', 'بالا را بچرخان: حالا بالای مرکزِ خودش است.')],
+        [6, L('Turn the front back: green is home again.', 'جلو را برگردان: سبز دوباره سرِ خانه است.')],
+        [7, L('R2 drops it in. Both edges are home!', 'R2 آن را پایین می‌اندازد. هر دو لبه به خانه رسیدند!')],
       ],
     },
     trigger: {
-      view: 'iso', setup: `${TRIG} ${TRIG} ${TRIG}`, groups: [1, 2, 3].map((i) => ({ moves: TRIG, label: L('Pass ' + i, 'دورِ ' + ['۱', '۲', '۳'][i - 1]), color: i % 2 ? CY : GO })),
+      view: 'iso', setup: inv(TRIG), groups: [{ moves: TRIG, label: L('Trigger', 'ماشه'), color: CY }],
       track: ['DFR'],
       caps: [
         [0, L('The white corner is on top, above its gap. Watch the front-right slot.', 'گوشه‌ی سفید بالاست، بالای جای خالی‌اش. گوشه‌ی جلو–راست را نگاه کن.')],
         [1, L('R lifts the slot up to the top.', 'R جای خالی را بالا می‌آورد.')],
         [2, L('U carries the pieces up there along.', 'U قطعه‌های آن بالا را با خودش می‌برد.')],
         [3, L('R′ takes the slot back down, with a new passenger.', 'R′ جا را پایین برمی‌گرداند، با یک مسافرِ تازه.')],
-        [4, L('U′ tidies the top. Nothing below was lost.', 'U′ بالا را مرتب می‌کند. پایین چیزی گم نشد.')],
-        [8, L('Again. Each pass turns the corner a little more.', 'دوباره. هر دور گوشه را کمی بیشتر می‌چرخاند.')],
-        [12, L('Home, white side down. The trigger only borrowed the slot and gave it back.', 'رسید خانه، سفید پایین. ماشه فقط جا را قرض گرفت و پس داد.')],
+        [4, L('U′ tidies the top. Home, white side down! One pass did it this time; sometimes it takes three or five.', 'U′ بالا را مرتب می‌کند. رسید خانه، سفید پایین! این بار یک دور بس بود؛ گاهی سه یا پنج دور لازم است.')],
       ],
     },
     'trigger-why': {
       view: 'iso', groups: [1, 2, 3, 4, 5, 6].map((i) => ({ moves: TRIG, label: L(String(i), '۱۲۳۴۵۶'[i - 1]), color: i % 2 ? CY : GO })),
-      track: 'now', count: true, speed: 450,
+      track: ['DFR'], count: true, speed: 450,
+      // "Do it with me" stops after two passes: the kid makes 8 moves by hand, then presses Run for the rest
+      guide: { moves: `${TRIG} ${TRIG}` },
       caps: [
         [0, L('Solved. Press ▶: the trigger runs six times in a row.', 'حل‌شده. ▶ را بزن: ماشه شش بار پشتِ سرِ هم اجرا می‌شود.')],
-        [4, L('One pass: %n pieces out of place.', 'یک دور: %n قطعه جابه‌جا.')],
-        [12, L('Three passes: %n out. It wanders, but it cannot wander for ever.', 'سه دور: %n تا بیرون. پرسه می‌زند، ولی تا ابد نمی‌تواند.')],
-        [20, L('Five passes: %n out. Nearly back.', 'پنج دور: %n تا بیرون. تقریباً برگشته.')],
-        [24, L('Six passes: everything is home. Repeating a sequence always closes the loop.', 'شش دور: همه خانه‌اند. تکرارِ یک دنباله همیشه حلقه را می‌بندد.')],
+        [4, L('One pass: the white corner is lifted out to the top.', 'یک دور: گوشه‌ی سفید بالا آمد.')],
+        [8, L('Two passes: it drops back in, turned a third of a turn.', 'دو دور: برگشت سرِ جایش، ولی یک‌سومِ دور چرخیده.')],
+        [12, L('Three passes: out again. %n pieces are out of place.', 'سه دور: باز بیرون. %n قطعه جابه‌جاست.')],
+        [16, L('Four passes: back in, turned the other way.', 'چهار دور: باز سرِ جایش، این بار آن‌طرفی چرخیده.')],
+        [20, L('Five passes: out once more. It cannot wander forever.', 'پنج دور: یک بارِ دیگر بیرون. تا ابد نمی‌تواند پرسه بزند.')],
+        [24, L('Six passes: the corner and every other piece are home.', 'شش دور: گوشه و همه‌ی قطعه‌های دیگر به خانه رسیدند.')],
       ],
     },
     'first-four': {
-      view: 'iso', setup: inv(`y ${TRIG} ${TRIG} ${TRIG} y'`), groups: [
+      view: 'iso', setup: inv(`y ${TRIG} y'`), groups: [
         { moves: 'y', label: L('Turn the cube', 'مکعب را بچرخان'), color: PURPLE },
-        { moves: `${TRIG} ${TRIG} ${TRIG}`, label: L('Same trigger', 'همان ماشه'), color: CY },
+        { moves: TRIG, label: L('Same trigger', 'همان ماشه'), color: CY },
         { moves: "y'", label: L('Turn back', 'برگردان'), color: PURPLE },
       ], track: ['DFR', 'DRB', 'DBL', 'DLF'],
       caps: [
         [0, L('Three corners done. The last one waits on top, by its gap at the back-right.', 'سه گوشه تمام. آخری بالا منتظر است، کنارِ جای خالی‌اش در پشت–راست.')],
         [1, L('Do not learn a new move for that spot: turn the whole cube so the gap comes to the front-right.', 'برای آن جا حرکتِ تازه یاد نگیر: کلِ مکعب را بچرخان تا جای خالی بیاید جلو–راست.')],
         [2, L('Now it is the same job as before, with the same trigger.', 'حالا همان کارِ قبل است، با همان ماشه.')],
-        [14, L('All four corners. One trigger covered every slot.', 'هر چهار گوشه. یک ماشه همه‌ی جاها را پوشاند.')],
+        [6, L('All four corners. One trigger covered every slot.', 'هر چهار گوشه. یک ماشه همه‌ی جاها را پوشاند.')],
       ],
     },
     insert: {
@@ -125,7 +133,7 @@
         { moves: "U' F' U F", label: L('Close it', 'ببندش'), color: GO },
       ], track: ['FR', 'DFR'],
       caps: [
-        [0, L('The edge waits on top. Its front colour already matches the front centre.', 'لبه بالا منتظر است. رنگِ جلویش با مرکزِ جلو جور است.')],
+        [0, L('The edge waits on top. Its front color already matches the front center.', 'لبه بالا منتظر است. رنگِ جلویش با مرکزِ جلو جور است.')],
         [4, L('First half: the edge moved away and the slot opened. The corner was borrowed.', 'نیمه‌ی اول: لبه کنار رفت و جا باز شد. گوشه قرض گرفته شد.')],
         [8, L('Second half: the same trigger from the other side closes the slot and pays the corner back.', 'نیمه‌ی دوم: همان ماشه از طرفِ دیگر جا را می‌بندد و گوشه را پس می‌دهد.')],
       ],
@@ -137,10 +145,10 @@
         { moves: INSERT, label: L('Put it in', 'جایش بگذار'), color: GR },
       ], track: ['FR'],
       caps: [
-        [0, L('The edge is in its slot, but the wrong way round. You cannot flip it in place.', 'لبه سرِ جایش است، ولی برعکس. نمی‌شود همان‌جا برش گرداند.')],
+        [0, L('The edge is in its slot, but the wrong way around. You cannot flip it in place.', 'لبه سرِ جایش است، ولی برعکس. نمی‌شود همان‌جا برش گرداند.')],
         [8, L('Insert any edge into that slot: the stuck one pops up to the top.', 'هر لبه‌ای را در آن جا بگذار: لبه‌ی گیرکرده بالا می‌پرد.')],
         [9, L('Now it is an ordinary edge on top. Line it up.', 'حالا یک لبه‌ی معمولی بالاست. هم‌راستایش کن.')],
-        [17, L('And in it goes, the right way round.', 'و درست جا می‌افتد.')],
+        [17, L('And in it goes, the right way around.', 'و درست جا می‌افتد.')],
       ],
     },
     'yellow-cross': {
@@ -163,9 +171,9 @@
         { moves: SUNE, label: L('Sune again', 'باز سونه'), color: CY },
       ], track: TOP_C,
       caps: [
-        [0, L('The yellow cross is done. Corners still show yellow on their sides.', 'صلیبِ زرد آماده است. گوشه‌ها هنوز زردشان را به پهلو دارند.')],
+        [0, L('Cross done, no yellow corner up. The front-left corner shows yellow on its left: Sune from here.', 'صلیب آماده است و هیچ گوشه‌ای زرد-رو نیست. گوشه‌ی جلو-چپ زردش را در چپ نشان می‌دهد: از همین‌جا سونه.')],
         [7, L('One Sune twisted the corners: more yellow is up.', 'یک سونه گوشه‌ها را پیچاند: زردِ بیشتری بالاست.')],
-        [8, L('Turn the top and look again.', 'بالا را بچرخان و دوباره نگاه کن.')],
+        [8, L('Turn the top so the one yellow corner sits front-left.', 'بالا را بچرخان تا تنها گوشه‌ی زرد جلو-چپ بنشیند.')],
         [15, L('All yellow. Twists always come in balanced sets: never just one corner.', 'همه زرد. پیچ‌ها همیشه متعادل‌اند: هیچ‌وقت فقط یک گوشه نمی‌پیچد.')],
       ],
     },
@@ -173,14 +181,14 @@
       view: 'top', setup: inv(APERM), seq: APERM, track: TOP_C, arrows: 'home',
       caps: [
         [0, L('Three corners are in each other’s spots. The arrows show where each one must go.', 'سه گوشه جای هم‌اند. فلش‌ها نشان می‌دهند هرکدام باید کجا برود.')],
-        [9, L('One run: all three went round the ring together. Nothing else changed.', 'یک بار: هر سه با هم دورِ حلقه رفتند. چیزِ دیگری عوض نشد.')],
+        [9, L('One run: all three went around the ring together. Nothing else changed.', 'یک بار: هر سه با هم دورِ حلقه رفتند. چیزِ دیگری عوض نشد.')],
       ],
     },
     'edges-3cycle': {
       view: 'top', setup: inv(UPERM), seq: UPERM, track: TOP_E, arrows: 'home',
       caps: [
         [0, L('Three edges are in each other’s spots. Follow the arrows: a ring of three.', 'سه لبه جای هم‌اند. فلش‌ها را دنبال کن: یک حلقه‌ی سه‌تایی.')],
-        [11, L('Round they go, and the cube is solved.', 'دور می‌زنند، و مکعب حل می‌شود.')],
+        [11, L('Around they go, and the cube is solved.', 'دور می‌زنند، و مکعب حل می‌شود.')],
       ],
     },
     'full-solve': {
@@ -223,7 +231,7 @@
       ], track: 'now',
       caps: [
         [0, L('Seen from above. Press ▶.', 'از بالا. ▶ را بزن.')],
-        [1, L('F carries top pieces round to where the trigger works.', 'F قطعه‌های بالا را به جایی می‌برد که ماشه کار می‌کند.')],
+        [1, L('F carries top pieces around to where the trigger works.', 'F قطعه‌های بالا را به جایی می‌برد که ماشه کار می‌کند.')],
         [5, L('The trigger does its usual job, but on those pieces.', 'ماشه کارِ همیشگی‌اش را می‌کند، ولی روی همان قطعه‌ها.')],
         [6, L('F′ puts the front back. Same tool, aimed somewhere new.', 'F′ جلو را برمی‌گرداند. همان ابزار، به جای تازه نشانه رفته.')],
       ],
@@ -232,26 +240,26 @@
       view: 'top', seq: 'U', track: TOP, arrows: 'went',
       caps: [
         [0, L('Watch the top layer and press ▶.', 'لایه‌ی بالا را نگاه کن و ▶ را بزن.')],
-        [1, L('One turn = a ring of 4 edges and a ring of 4 corners, always both. So edges and corners are always swapped together, and one lonely swap of two pieces can never happen.', 'یک چرخش = یک حلقه‌ی ۴تاییِ لبه و یک حلقه‌ی ۴تاییِ گوشه، همیشه هر دو. پس لبه‌ها و گوشه‌ها همیشه با هم جابه‌جا می‌شوند و یک جابه‌جاییِ تنهای دو قطعه هرگز پیش نمی‌آید.')],
+        [1, L('One turn moves a ring of 4 edges and a ring of 4 corners, always together. So two pieces can never swap alone.', 'هر چرخش یک حلقه‌ی ۴تاییِ لبه و یک حلقه‌ی ۴تاییِ گوشه را با هم جابه‌جا می‌کند. پس دو قطعه هیچ‌وقت تنها جابه‌جا نمی‌شوند.')],
       ],
     },
     pictures: {
       view: 'iso', groups: [1, 2, 3, 4].map((i) => ({ moves: 'U', color: i % 2 ? CY : GO })), track: ['U', 'F', 'R'], centreMarks: true,
       caps: [
-        [0, L('The little arrows show which way each centre’s picture points.', 'فلش‌های کوچک نشان می‌دهند تصویرِ هر مرکز به کدام طرف است.')],
-        [1, L('After U the top centre is sideways. On a plain cube you would never see that.', 'بعد از U مرکزِ بالا کج شده. روی مکعبِ ساده هیچ‌وقت دیده نمی‌شود.')],
-        [4, L('Four turns: upright again. On a picture cube, centres have to finish upright too.', 'چهار چرخش: دوباره صاف. روی مکعبِ تصویری مرکزها هم باید صاف تمام شوند.')],
+        [0, L('The little arrows show which way each center’s picture points.', 'فلش‌های کوچک نشان می‌دهند تصویرِ هر مرکز به کدام طرف است.')],
+        [1, L('After U the top center is sideways. On a plain cube you would never see that.', 'بعد از U مرکزِ بالا کج شده. روی مکعبِ ساده هیچ‌وقت دیده نمی‌شود.')],
+        [4, L('Four turns: upright again. On a picture cube, centers have to finish upright too.', 'چهار چرخش: دوباره صاف. روی مکعبِ تصویری مرکزها هم باید صاف تمام شوند.')],
       ],
     },
     f2l: {
-      view: 'iso', setup: "R U' R' U' R'", groups: [
-        { moves: 'R U', label: L('Join the pair', 'جفت کن'), color: CY },
-        { moves: "R U R'", label: L('Drop it in', 'بینداز تو'), color: GR },
+      view: 'iso', setup: "R U R' U' R U' R'", groups: [
+        { moves: "R U R'", label: L('Join the pair', 'جفت کن'), color: CY },
+        { moves: "U R U' R'", label: L('Drop it in', 'بینداز تو'), color: GR },
       ], track: ['DFR', 'FR'],
       caps: [
         [0, L('The white corner and its edge are both on top, apart.', 'گوشه‌ی سفید و لبه‌اش هر دو بالایند، جدا از هم.')],
-        [2, L('Two turns join them into one block.', 'دو چرخش آن‌ها را یک تکه می‌کند.')],
-        [5, L('One trigger drops the pair in together. Two jobs for the price of one.', 'یک ماشه جفت را با هم جا می‌اندازد. دو کار به قیمتِ یکی.')],
+        [3, L('R U R′ joins them into one block.', 'R U R′ آن‌ها را یک تکه می‌کند.')],
+        [7, L('U R U′ R′ drops the pair in together. Two jobs for the price of one.', 'U R U′ R′ جفت را با هم جا می‌اندازد. دو کار به قیمتِ یکی.')],
       ],
     },
     'cross-plan': {
@@ -263,15 +271,14 @@
     },
     'two-look-oll': {
       view: 'top', setup: "R U R' U R U2 R' F R U R' U' F' U", groups: [
-        { moves: "U F R U R' U' F'", label: L('Look 1a', 'نگاهِ ۱الف'), color: PURPLE },
-        { moves: "U F R U R' U' F'", label: L('Look 1b', 'نگاهِ ۱ب'), color: PURPLE },
-        { moves: "U R U R' U R U2 R'", label: L('Look 2a', 'نگاهِ ۲الف'), color: CY },
-        { moves: "U' R U R' U R U2 R'", label: L('Look 2b', 'نگاهِ ۲ب'), color: CY },
+        { moves: "U' F R U R' U' F'", label: L('Look 1a', 'نگاهِ ۱الف'), color: PURPLE },
+        { moves: "F R U R' U' F'", label: L('Look 1b', 'نگاهِ ۱ب'), color: PURPLE },
+        { moves: "U R U R' U R U2 R'", label: L('Look 2', 'نگاهِ ۲'), color: CY },
       ], track: TOP,
       caps: [
         [0, L('Seen from above. First job: only the edges.', 'از بالا. کارِ اول: فقط لبه‌ها.')],
-        [14, L('Look 1 done: yellow cross. Corners next.', 'نگاهِ ۱ تمام: صلیبِ زرد. حالا گوشه‌ها.')],
-        [30, L('Look 2 done: all yellow, with two algorithms you already knew.', 'نگاهِ ۲ تمام: همه زرد، با دو الگوریتمی که بلد بودی.')],
+        [13, L('Look 1 done: yellow cross. Corners next.', 'نگاهِ ۱ تمام: صلیبِ زرد. حالا گوشه‌ها.')],
+        [21, L('Look 2 done: all yellow, with two algorithms you already knew.', 'نگاهِ ۲ تمام: همه زرد، با دو الگوریتمی که بلد بودی.')],
       ],
     },
     'two-look-pll': {
@@ -280,7 +287,7 @@
         { moves: UPERM, label: L('Then edges', 'بعد لبه‌ها'), color: CY },
       ], track: TOP, arrows: 'home',
       caps: [
-        [0, L('All yellow on top, nothing in place. Arrows show where each piece belongs.', 'بالا همه زرد، هیچ‌چیز سرِ جایش نیست. فلش‌ها جای هر قطعه را نشان می‌دهند.')],
+        [0, L('All yellow on top, but most pieces are in the wrong place. Arrows show where each belongs.', 'بالا همه زرد است، ولی بیشترِ قطعه‌ها جای اشتباه‌اند. فلش‌ها جای هر قطعه را نشان می‌دهند.')],
         [11, L('Corners home: the top layer now lines up with the rest of the cube.', 'گوشه‌ها رسیدند: حالا لایه‌ی بالا با بقیه‌ی مکعب هم‌راستاست.')],
         [22, L('The edge ring leaves corners alone. Solved.', 'حلقه‌ی لبه به گوشه‌ها دست نمی‌زند. حل شد.')],
       ],
@@ -318,26 +325,30 @@
   const kind = (n) => (c) => c.home.filter((v) => v).length === n;
   FIGS.pieces.guide = {
     taps: [
-      { prompt: L('Tap a corner on the big cube.', 'روی مکعبِ بزرگ یک گوشه را بزن.'), pick: kind(3), ok: L('Yes, a corner: 3 colours.', 'آره، گوشه: ۳ رنگ.') },
-      { prompt: L('Now tap an edge.', 'حالا یک لبه را بزن.'), pick: kind(2), ok: L('Yes, an edge: 2 colours.', 'آره، لبه: ۲ رنگ.') },
-      { prompt: L('Now tap a centre.', 'حالا یک مرکز را بزن.'), pick: kind(1), ok: L('Yes, a centre: 1 colour.', 'آره، مرکز: ۱ رنگ.') },
+      { prompt: L('Tap a corner on the big cube.', 'روی مکعبِ بزرگ یک گوشه را بزن.'), pick: kind(3), ok: L('Yes, a corner: 3 colors.', 'آره، گوشه: ۳ رنگ.') },
+      { prompt: L('Now tap an edge.', 'حالا یک لبه را بزن.'), pick: kind(2), ok: L('Yes, an edge: 2 colors.', 'آره، لبه: ۲ رنگ.') },
+      { prompt: L('Now tap a center.', 'حالا یک مرکز را بزن.'), pick: kind(1), ok: L('Yes, a center: 1 color.', 'آره، مرکز: ۱ رنگ.') },
     ],
-    miss: { 3: L('That one has 3 colours: a corner.', 'این ۳ رنگ دارد: گوشه است.'), 2: L('That one has 2 colours: an edge.', 'این ۲ رنگ دارد: لبه است.'), 1: L('That one has 1 colour: a centre.', 'این ۱ رنگ دارد: مرکز است.') },
+    miss: { 3: L('That one has 3 colors: a corner.', 'این ۳ رنگ دارد: گوشه است.'), 2: L('That one has 2 colors: an edge.', 'این ۲ رنگ دارد: لبه است.'), 1: L('That one has 1 color: a center.', 'این ۱ رنگ دارد: مرکز است.') },
   };
-  FIGS.pieces.asks = [{ at: 0, q: L('When you turn R, where does the green centre go?', 'وقتی R می‌زنی، مرکزِ سبز کجا می‌رود؟'), opts: [L('Up to the top', 'بالا'), L('Nowhere, it stays', 'هیچ‌جا، می‌ماند')], a: 1, why: L('Centres never leave their face.', 'مرکزها هیچ‌وقت وجهشان را ترک نمی‌کنند.') }];
+  FIGS.pieces.asks = [{ at: 0, q: L('When you turn the right side, where does the green center go?', 'وقتی سمتِ راست را می‌چرخانی، مرکزِ سبز کجا می‌رود؟'), opts: [L('Up to the top', 'بالا'), L('Nowhere, it stays', 'هیچ‌جا، می‌ماند')], a: 1, why: L('Centers never leave their face.', 'مرکزها هیچ‌وقت وجهشان را ترک نمی‌کنند.') }];
   FIGS.letters.guide = { moves: "U R R' F L' D2", caps: MOVE_DESC };
   FIGS.roux.guide = {
-    taps: [{ prompt: L('Find the 5 block pieces: each one has orange but no yellow (not the centre). Tap them.', '۵ قطعه‌ی بلوک را پیدا کن: هرکدام نارنجی دارد ولی زرد ندارد (نه مرکز). رویشان بزن.'), pick: (c) => c.home[0] === -1 && c.home[1] <= 0 && c.home.filter((v) => v).length > 1, need: 5, ok: L('That is the whole block.', 'این کلِ بلوک است.') }],
-    miss: { 0: L('Not that one: look for orange without yellow.', 'این نه: دنبالِ نارنجیِ بی‌زرد بگرد.') },
+    taps: [{ prompt: L('Find the 5 block pieces: each one has red but no yellow (not the center). Tap them.', '۵ قطعه‌ی بلوک را پیدا کن: هرکدام قرمز دارد ولی زرد ندارد (نه مرکز). رویشان بزن.'), pick: (c) => c.home[0] === -1 && c.home[1] <= 0 && c.home.filter((v) => v).length > 1, need: 5, ok: L('That is the whole block.', 'این کلِ بلوک است.') }],
+    miss: { 0: L('Not that one: look for red without yellow.', 'این نه: دنبالِ قرمزِ بی‌زرد بگرد.') },
   };
-  FIGS.luck.asks = [{ at: 0, q: L('One turn of R. How many pieces move?', 'یک چرخشِ R. چند قطعه جابه‌جا می‌شود؟'), opts: [L('4', '۴'), L('8', '۸'), L('20', '۲۰')], a: 1, why: L('4 corners and 4 edges. The centre only spins.', '۴ گوشه و ۴ لبه. مرکز فقط می‌چرخد.') }];
-  FIGS['cross-four'].asks = [{ at: 0, q: L('The green edge is in the wrong bottom slot. What first?', 'لبه‌ی سبز در جای اشتباهِ پایین است. اول چه کنیم؟'), opts: [L('Send it up to the top', 'بفرستش بالا'), L('Twist it where it is', 'همان‌جا بچرخانش')], a: 0, why: L('Back to the top, then down the right way.', 'برگرد بالا، بعد از راهِ درست پایین.') }];
+  FIGS.luck.asks = [{ at: 0, q: L('One turn of R. How many pieces move?', 'یک چرخشِ R. چند قطعه جابه‌جا می‌شود؟'), opts: [L('4', '۴'), L('8', '۸'), L('20', '۲۰')], a: 1, why: L('4 corners and 4 edges. The center only spins.', '۴ گوشه و ۴ لبه. مرکز فقط می‌چرخد.') }];
+  FIGS['cross-four'].asks = [
+    { at: 0, q: L('The green edge is in the wrong bottom slot. What first?', 'لبه‌ی سبز در جای اشتباهِ پایین است. اول چه کنیم؟'), opts: [L('Send it up to the top', 'بفرستش بالا'), L('Twist it where it is', 'همان‌جا بچرخانش')], a: 0, why: L('Back to the top, then down the right way.', 'برگرد بالا، بعد از راهِ درست پایین.') },
+    { at: 3, q: L('The white–orange edge is stuck in the middle layer. What first?', 'لبه‌ی سفید–نارنجی در لایه‌ی میانی گیر کرده. اول چه کنیم؟'), opts: [L('Lift it: turn the side next to it, turn the top, turn that side back', 'بالا بیاورش: وجهِ کنارش را بچرخان، بالا را بچرخان، آن وجه را برگردان'), L('Twist it where it is', 'همان‌جا بچرخانش')], a: 0, why: L('Lift it with white facing up. White facing sideways? Turn that side once first: it drops into the middle.', 'با سفیدِ رو به بالا بالا بیاورش. سفیدش به پهلوست؟ اول آن وجه را یک بار بچرخان تا به لایه‌ی میانی برود.') },
+  ];
+  FIGS.sune.asks = [{ at: 0, q: L('No yellow corner is up. How do you hold the cube for Sune?', 'هیچ گوشه‌ای زرد-رو نیست. مکعب را برای سونه چطور بگیری؟'), opts: [L('So the front-left corner shows yellow on its left', 'طوری که گوشه‌ی جلو-چپ زردش را در چپ نشان دهد'), L('Any way at all', 'هر جور شد')], a: 0, why: L('None up: yellow on the left. Two up: yellow facing you. One up: that corner at the front-left.', 'هیچ‌کدام: زرد در چپ. دوتا: زرد رو به تو. یکی: همان گوشه جلو-چپ.') }];
   FIGS['trigger-why'].asks = [{ at: 0, q: L('Do the trigger 6 times in a row. What happens?', 'ماشه را ۶ بار پشتِ سرِ هم بزن. چه می‌شود؟'), opts: [L('A big mess', 'یک به‌هم‌ریختگیِ بزرگ'), L('Back to solved', 'برمی‌گردد به حل‌شده')], a: 1, why: L('The trigger has order 6: six passes bring everything home.', 'مرتبه‌ی ماشه ۶ است: شش دور همه را به خانه برمی‌گرداند.') }];
   FIGS['insert-stuck'].asks = [{ at: 0, q: L('The edge is in its slot but flipped. Fastest fix?', 'لبه سرِ جایش است ولی برعکس. سریع‌ترین راه؟'), opts: [L('Pop it out, put it back in', 'بیرونش بیاور، دوباره بگذار'), L('Turn it in place', 'همان‌جا بچرخانش')], a: 0, why: L('A piece cannot be flipped in place. Take it out first.', 'قطعه را نمی‌شود همان‌جا برگرداند. اول بیرونش بیاور.') }];
   FIGS['corners-3cycle'].asks = [{ at: 0, q: L('How many corners will this sequence move?', 'این دنباله چند گوشه را جابه‌جا می‌کند؟'), opts: [L('2', '۲'), L('3', '۳'), L('4', '۴')], a: 1, why: L('A ring of three. Two alone is impossible.', 'یک حلقه‌ی سه‌تایی. فقط دو تا غیرممکن است.') }];
   FIGS.commutator.asks = [{ at: 0, q: L('R, U, then undo both. How many pieces end up changed?', 'R، U، بعد هر دو را برگردان. آخرش چند قطعه عوض شده؟'), opts: [L('None', 'هیچ'), L('7', '۷'), L('20', '۲۰')], a: 1, why: L('Only pieces near the overlap of R and U change.', 'فقط قطعه‌های نزدیکِ هم‌پوشانیِ R و U عوض می‌شوند.') }];
   FIGS.parity.asks = [{ at: 0, q: L('One turn of the top. The 4 top edges move in…', 'یک چرخشِ بالا. ۴ لبه‌ی بالا جابه‌جا می‌شوند در…'), opts: [L('two swaps', 'دو جابه‌جایی'), L('one ring of 4', 'یک حلقه‌ی ۴تایی')], a: 1, why: L('A ring of 4 for the edges, and a ring of 4 for the corners.', 'یک حلقه‌ی ۴تایی برای لبه‌ها و یکی برای گوشه‌ها.') }];
-  FIGS['yellow-cross'].asks = [{ at: 0, q: L('F R U R′ U′ F′ is the trigger with something round it. What is F for?', 'F R U R′ U′ F′ همان ماشه است با چیزی دورش. F برای چیست؟'), opts: [L('To set up, then F′ undoes it', 'برای آماده‌کردن؛ F′ برش می‌گرداند'), L('It does nothing', 'کاری نمی‌کند')], a: 0, why: L('Set up, act, undo: a conjugate.', 'آماده کن، بزن، برگردان: مزدوج.') }];
+  FIGS['yellow-cross'].asks = [{ at: 0, q: L('F R U R′ U′ F′ is the trigger with something around it. What is F for?', 'F R U R′ U′ F′ همان ماشه است با چیزی دورش. F برای چیست؟'), opts: [L('To set up, then F′ undoes it', 'برای آماده‌کردن؛ F′ برش می‌گرداند'), L('It does nothing', 'کاری نمی‌کند')], a: 0, why: L('Set up, act, undo: a conjugate.', 'آماده کن، بزن، برگردان: مزدوج.') }];
 
   CQ.FIGS = FIGS;
   CQ.MOVE_DESC = MOVE_DESC;
