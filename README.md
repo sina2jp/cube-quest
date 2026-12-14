@@ -5,9 +5,10 @@ then lets you try on your own with hints. English and Farsi. Free, for beginners
 
 Open `index.html` (or turn on GitHub Pages for this repo) to play.
 
-Privacy: progress is kept in your browser only. The app sends nothing anywhere, has no accounts, ads, cookies
-or tracking, and loads everything from this repo. "Privacy" under the lesson buttons explains it and lets you
-delete your progress.
+Privacy: progress is kept in your browser only. The only thing the app sends is an anonymous count (what happened,
+such as a lesson starting, and the lesson number) to a small counter on Cloudflare that adds 1 to a daily total:
+no cookies, IDs or personal data. There are no accounts, ads or tracking, and everything else loads from this repo.
+"Privacy" under the lesson buttons explains it and lets you delete your progress.
 
 Third-party code: three.js r128 (MIT license), included as `vendor/three.min.js` with its license in
 `vendor/three.LICENSE.txt`.
