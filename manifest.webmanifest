@@ -1,0 +1,11 @@
+{
+ "name": "Cube Quest",
+ "short_name": "Cube Quest",
+ "description": "Learn the 3x3 cube, and why the moves work.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0e1626",
+ "theme_color": "#101a2a",
+ "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
