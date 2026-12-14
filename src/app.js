@@ -1,5 +1,5 @@
 /* Cube Quest - the app: the lesson panel, the story, progress, hints, styles and the two languages.
-   Progress is kept in this browser only (localStorage). Nothing is sent anywhere. */
+   Progress is kept in this browser only (localStorage). The only thing sent is an anonymous daily count (COUNT_URL). */
 (function (root) {
   'use strict';
   const CQ = root.CQ;
@@ -196,6 +196,9 @@
         [['What we never collect', 'چیزهایی که هیچ‌وقت نمی‌گیریم'],
           ['Your name, age, email, photos, voice or location. There are no accounts, no ads, no cookies and no tracking.',
             'اسم، سن، ایمیل، عکس، صدا یا موقعیتِ مکانی‌ات را نمی‌پرسیم و جمع نمی‌کنیم. حسابِ کاربری، تبلیغ، کوکی و ردیابی هم در کار نیست.']],
+        [['Anonymous counts', 'شمارشِ بی‌نام'],
+          ['To see whether the lessons help, Cube Quest adds 1 to a daily total when the app opens, when the 3D cube can’t load, when a lesson starts or ends, and when a hint can’t find a plan. It sends only what happened and the lesson number: no cookies, no IDs and nothing about you or your device. The counter runs on Cloudflare, which, like most web services, may see internet (IP) addresses for security. Cube Quest does not keep them.',
+            'برای این‌که ببینیم درس‌ها کمک می‌کنند یا نه، کوب‌کوئست هر بار که برنامه باز می‌شود، مکعبِ سه‌بعدی بار نمی‌شود، درسی شروع یا تمام می‌شود یا راهنما نقشه‌ای پیدا نمی‌کند، یکی به جمعِ همان روز اضافه می‌کند. فقط این‌که چه اتفاقی افتاد و شماره‌ی درس فرستاده می‌شود؛ نه کوکی، نه شناسه و نه هیچ چیزی درباره‌ی تو یا دستگاهت. این شمارنده روی Cloudflare اجرا می‌شود که مثلِ بیشترِ سرویس‌های وب ممکن است برای امنیت نشانیِ اینترنتی (IP) را ببیند. کوب‌کوئست آن را نگه نمی‌دارد.']],
         [['Delete your progress', 'پاک کردنِ پیشرفت'],
           ['Tap “Delete my progress” at the bottom of this note to erase your Cube Quest progress from this device.',
             'دکمه‌ی «پاک کردنِ پیشرفتِ من» را پایینِ همین صفحه بزن تا پیشرفتت در کوب‌کوئست از روی این دستگاه پاک شود.']],
@@ -263,7 +266,7 @@
   };
   // Usage counts: OFF while COUNT_URL is empty (no request is ever made). When on, it sends only an event name and a
   // lesson number so a counter can add 1 to a daily total: no cookies, no IDs, no referrer, nothing about the device.
-  const COUNT_URL = '';
+  const COUNT_URL = 'https://cube-quest-count.sina2jp.workers.dev/';
   function count(e, i) {
     if (!COUNT_URL) return;
     try { fetch(COUNT_URL, { method: 'POST', body: 'e=' + e + (i != null ? '&l=' + (i + 1) : ''), mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, cache: 'no-store' }).catch(() => {}); } catch (err) {}
