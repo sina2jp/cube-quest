@@ -32,9 +32,12 @@
       state: opts.state || C.solved(),
       busy: false, queue: [], needs: true,
       theta: 0.62, phi: 0.5, style: null,
+      speed: 1,        // automatic moves: a 420 ms turn and a 260 ms pause, times this (bigger is slower)
+      invert: false,   // flips background drag (and, in the app, the arrow keys)
       onMove: opts.onMove || (() => {}),
       onIdle: opts.onIdle || (() => {}),
-      glow: new Set(),
+      onTap: opts.onTap || null,
+      glow: new Set(), turn: new Set(), arrowMove: null,
     };
     let renderer;
     try {
@@ -56,6 +59,10 @@
     const bodyGeo = new THREE.BoxGeometry(0.97, 0.97, 0.97);
     const haloGeo = new THREE.BoxGeometry(1.12, 1.12, 1.12);
     const haloMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf4a922).convertSRGBToLinear(), side: THREE.BackSide });
+    const turnGeo = new THREE.BoxGeometry(1.07, 1.07, 1.07);
+    const turnMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x35d6ff).convertSRGBToLinear(), side: THREE.BackSide });
+    const arrowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x35d6ff).convertSRGBToLinear() });
+    let arrow = null;
     const pieces = [];           // one per cubie, in the model's order
     let stickerMeshes = [];
     let faceMats = {}, faceTex = {};
@@ -64,7 +71,8 @@
       const g = new THREE.Group();
       const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.55 }));
       const halo = new THREE.Mesh(haloGeo, haloMat); halo.visible = false;
-      g.add(body); g.add(halo);
+      const halo2 = new THREE.Mesh(turnGeo, turnMat); halo2.visible = false;
+      g.add(body); g.add(halo); g.add(halo2);
       const stickers = [];
       for (const f of Object.keys(FACE_DIR)) {
         const dir = FACE_DIR[f];
@@ -75,7 +83,7 @@
       }
       g.position.set(cubie.home[0], cubie.home[1], cubie.home[2]);
       scene.add(g);
-      pieces.push({ i, g, body, halo, stickers });
+      pieces.push({ i, g, body, halo, halo2, stickers });
     });
 
     function applyStyle(id) {
@@ -143,17 +151,127 @@
         m4.set(o[0], o[1], o[2], 0, o[3], o[4], o[5], 0, o[6], o[7], o[8], 0, 0, 0, 0, 1);
         p.g.quaternion.setFromRotationMatrix(m4);
         p.halo.visible = view.glow.has(i);
+        p.halo2.visible = !view.glow.has(i) && view.turn.has(i);
       });
       view.needs = true;
     }
 
     function placeCamera() {
       const a = camera.aspect || 1;
-      const r = a < 1 ? (13.2 / Math.max(a, 0.55)) * 0.9 : 13.2;
+      const r = (a < 1 ? 13.2 / Math.max(a, 0.55) : 13.2) * 1.1;   // a little room round the cube for the turn arrow
       camera.position.set(r * Math.cos(view.phi) * Math.sin(view.theta), r * Math.sin(view.phi), r * Math.cos(view.phi) * Math.cos(view.theta));
       camera.lookAt(0, a < 1 ? -0.75 : -0.35, 0);
+      if (view.arrowMove) buildArrow(view.arrowMove);
+      if (view.handMove) { view.needs = true; requestAnimationFrame(() => drawHand()); }
       view.needs = true;
     }
+    /** A curved arrow round the layer that the next move turns, so "R" becomes a picture. */
+    const SPEC = {
+      U: [1, 1, -1], D: [1, -1, 1], F: [2, 1, -1], B: [2, -1, 1], R: [0, 1, -1], L: [0, -1, 1], M: [0, 0, 1], E: [1, 0, 1], S: [2, 0, -1],
+    };
+    function buildArrow(move) {
+      if (arrow) { scene.remove(arrow); arrow.traverse((o) => o.geometry && o.geometry.dispose()); arrow = null; }
+      const m = /^([UDFBRLMES])(['2]?)$/.exec(move || '');
+      if (!m) { view.needs = true; return; }
+      const [ax, layer, sense] = SPEC[m[1]];
+      const turns = m[2] === "'" ? -1 : m[2] === '2' ? 2 : 1;
+      const sgn = Math.sign(sense * turns);
+      const A = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
+      const a = A[ax], u = A[(ax + 1) % 3], v = A[(ax + 2) % 3];       // u x v = a, so +angle is a +turn about a
+      const cam = camera.position;
+      const mid = Math.atan2(cam.dot(v), cam.dot(u));
+      const R = 2.3, span = 0.62 * Math.PI;
+      const pts = [];
+      for (let k = 0; k <= 40; k++) {
+        const th = mid - sgn * span / 2 + sgn * span * (k / 40);
+        pts.push(a.clone().multiplyScalar(layer).add(u.clone().multiplyScalar(R * Math.cos(th))).add(v.clone().multiplyScalar(R * Math.sin(th))));
+      }
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.07, 8, false), arrowMat));
+      const heads = turns === 2 ? [40, 26] : [40];
+      for (const h of heads) {
+        const end = pts[h], prev = pts[h - 2];
+        const dir = end.clone().sub(prev).normalize();
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 18), arrowMat);
+        cone.position.copy(end).add(dir.clone().multiplyScalar(0.12));
+        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        g.add(cone);
+      }
+      arrow = g;
+      scene.add(g);
+      view.needs = true;
+    }
+    function setArrow(move) { view.arrowMove = move || null; buildArrow(view.arrowMove); }
+
+    // ---- "swipe here": a dot on the cube that slides the way to swipe --------------------------
+    // For a move we try every visible sticker of that layer, work out which way it moves on screen, and keep
+    // only spots where a real drag in that direction gives exactly this move (checked with dragToMove), so the
+    // dot can never show a swipe that would do something else.
+    const stage = canvas.parentElement;
+    const NS = 'http://www.w3.org/2000/svg';
+    const handSvg = document.createElementNS(NS, 'svg');
+    handSvg.setAttribute('class', 'hand');
+    stage.appendChild(handSvg);
+    function swipeHint(move) {
+      const m = /^([UDFBRLMES])(['2]?)$/.exec(move || '');
+      if (!m) return null;
+      const [ax, layer, sense] = SPEC[m[1]];
+      const turns = m[2] === "'" ? -1 : m[2] === '2' ? 2 : 1;
+      const sgn = Math.sign(sense * turns);
+      const A = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)][ax];
+      const cam = camera.position.clone().normalize();
+      const r = canvas.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      let best = null;
+      view.state.cubies.forEach((c, i) => {
+        if (c.p[ax] !== layer) return;
+        for (const f of Object.keys(FACE_DIR)) {
+          const n = FACE_DIR[f], nax = n.findIndex((v) => v !== 0);
+          if (nax === ax || c.p[nax] !== n[nax]) continue;
+          const nv = new THREE.Vector3(...n);
+          const facing = nv.dot(cam);
+          if (facing < 0.2) continue;
+          const point = new THREE.Vector3(...c.p).add(nv.clone().multiplyScalar(0.5));
+          const vel = new THREE.Vector3().crossVectors(A, point).multiplyScalar(sgn);
+          vel.sub(nv.clone().multiplyScalar(vel.dot(nv)));
+          if (vel.lengthSq() < 1e-6) continue;
+          const a = project(point), b = project(point.clone().add(vel.normalize().multiplyScalar(0.5)));
+          let dx = b[0] - a[0], dy = b[1] - a[1];
+          const len = Math.hypot(dx, dy);
+          if (len < 4) continue;
+          dx = dx / len * 110; dy = dy / len * 110;
+          const got = dragToMove({ piece: { i }, point, normal: n }, dx, dy);
+          if (!got || got[0] !== m[1] || (m[2] !== '2' && got !== move)) continue;
+          const score = facing * len * (c.p.filter((v) => v === 0).length + 1);
+          if (!best || score > best.score) best = { score, x: a[0] + r.left - sr.left, y: a[1] + r.top - sr.top, dx, dy };
+        }
+      });
+      return best;
+    }
+    function drawHand() {
+      handSvg.textContent = '';
+      const h = view.handMove && !view.busy ? swipeHint(view.handMove) : null;
+      if (!h) { handSvg.style.display = 'none'; return; }
+      handSvg.style.display = '';
+      const x2 = h.x + h.dx, y2 = h.y + h.dy;
+      const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+      const ang = Math.atan2(h.dy, h.dx);
+      const head = [[x2, y2], [x2 - 24 * Math.cos(ang - 0.5), y2 - 24 * Math.sin(ang - 0.5)], [x2 - 24 * Math.cos(ang + 0.5), y2 - 24 * Math.sin(ang + 0.5)]];
+      handSvg.append(mk('line', { x1: h.x, y1: h.y, x2, y2, stroke: '#0b1220', 'stroke-width': 14, 'stroke-linecap': 'round' }));
+      handSvg.append(mk('line', { x1: h.x, y1: h.y, x2, y2, stroke: '#ffffff', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '2 10' }));
+      handSvg.append(mk('polygon', { points: head.map((q) => q.join(',')).join(' '), fill: '#ffffff', stroke: '#0b1220', 'stroke-width': 2 }));
+      const dot = mk('circle', { r: 17, fill: 'rgba(255,255,255,.92)', stroke: '#35d6ff', 'stroke-width': 4 });
+      dot.append(mk('animateMotion', { dur: '1.3s', repeatCount: 'indefinite', path: `M${h.x} ${h.y}L${x2} ${y2}`, keyTimes: '0;0.75;1', keyPoints: '0;1;1', calcMode: 'linear' }));
+      handSvg.append(dot);
+    }
+    function setHand(move) { view.handMove = move || null; drawHand(); }
+    /** Which way the swipe goes on screen, as an arrow, for the words in the step card. */
+    function swipeGlyph(move) {
+      const h = swipeHint(move);
+      if (!h) return '';
+      const a = Math.atan2(h.dy, h.dx) * 180 / Math.PI;
+      return ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][((Math.round(a / 45) % 8) + 8) % 8];
+    }
+
     function resize() {
       const el = canvas.parentElement;
       const w = el.clientWidth, h = el.clientHeight;
@@ -162,6 +280,7 @@
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       placeCamera();
+      if (view.handMove) requestAnimationFrame(() => drawHand());
     }
 
     const reduced = () => root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -203,14 +322,7 @@
       });
     }
 
-    // How fast the cube turns when the app moves it rather than the person:
-    // a slower quarter turn, then a short gap before the next move.
-    const AUTO_TURN_MS = 420;
-    const AUTO_GAP_MS = 260;
-    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-
-    /** Queues moves. `opts.auto` when the app turns the cube itself;
-        `opts.fast` for scrambling and undo. */
+    /** Queues moves. `opts.fast` for replaying a long sequence. */
     function run(moves, opts = {}) {
       const list = C.parse(moves);
       view.queue.push(...list.map((m) => ({ m, opts })));
@@ -222,19 +334,14 @@
       while (view.queue.length) {
         const item = view.queue.shift();
         if (item.done) { item.done(); continue; }
-        // opts.auto: the app is turning the cube itself (a hint walkthrough, an
-        // algorithm, a demonstration). Those go at a pace you can follow.
-        const ms = item.opts.auto ? (reduced() ? 90 : AUTO_TURN_MS)
-          : item.opts.fast ? 60
-          : reduced() ? 20 : 170;
+        const auto = item.opts.auto || item.opts.slow;
+        const ms = item.opts.fast ? 60 : reduced() ? 20 : auto ? 420 * view.speed : 170;
+        if (view.arrowMove || view.turn.size || view.handMove) { view.turn = new Set(); setArrow(null); setHand(null); sync(); }
         if (item.opts.onStep) item.opts.onStep(item.m);
         await animate(item.m, ms);
         view.onMove(item.m, item.opts);
-        // A breath between automatic moves, so each one reads separately.
-        if (item.opts.auto) {
-          const next = view.queue[0];
-          if (next && !next.done) await pause(reduced() ? 120 : AUTO_GAP_MS);
-        }
+        // a short rest between automatic moves, so each one can be followed
+        if (auto && !reduced() && view.queue.some((q) => !q.done)) await new Promise((r) => setTimeout(r, 260 * view.speed));
       }
       view.busy = false;
       view.onIdle();
@@ -263,9 +370,12 @@
       for (const axis of [0, 1, 2]) {
         if (Math.abs(start.normal[axis]) === 1) continue;        // cannot turn about the face you are touching
         const a = new THREE.Vector3(axis === 0 ? 1 : 0, axis === 1 ? 1 : 0, axis === 2 ? 1 : 0);
-        const tangent = new THREE.Vector3().crossVectors(a, n);  // the way the surface moves for a positive turn
+        // how the very point under the finger would move for a positive turn: a x p. Using the touched point (not
+        // just the face) means the layer always starts moving the way you pushed, even at the far corners.
+        const tangent = new THREE.Vector3().crossVectors(a, start.point);
         const o = project(start.point);
-        const t = project(start.point.clone().add(tangent.multiplyScalar(0.4)));
+        if (tangent.lengthSq() < 1e-6) continue;
+        const t = project(start.point.clone().add(tangent.normalize().multiplyScalar(0.4)));
         const vx = t[0] - o[0], vy = t[1] - o[1];
         const len = Math.hypot(vx, vy) || 1;
         const score = (dx * vx + dy * vy) / len;
@@ -284,22 +394,26 @@
         '2:1': ['F', "F'"], '2:-1': ["B'", 'B'], '2:0': ["S", "S'"],
       }[`${axis}:${layer}`];
       if (!LETTER) return null;
-      return dir > 0 ? LETTER[0] : LETTER[1];
+      // dir > 0 is a positive (right-handed) turn about the axis, which is the way the finger pushed.
+      // R, U, F, S are negative turns about their axis and L, D, B, M, E positive ones, so pick accordingly.
+      return dir > 0 ? LETTER[1] : LETTER[0];
     }
 
-    let down = null, orbiting = false, lastX = 0, lastY = 0, moved = false;
+    let down = null, orbiting = false, lastX = 0, lastY = 0, moved = false, tapHit = null, tapX = 0, tapY = 0;
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', (ev) => {
       canvas.setPointerCapture(ev.pointerId);
       lastX = ev.clientX; lastY = ev.clientY; moved = false;
       down = view.busy ? null : hit(ev);
+      tapHit = down; tapX = ev.clientX; tapY = ev.clientY;
       orbiting = !down;
     });
     canvas.addEventListener('pointermove', (ev) => {
       const dx = ev.clientX - lastX, dy = ev.clientY - lastY;
       if (orbiting && (ev.buttons || ev.pressure)) {
-        view.theta -= dx * 0.008;
-        view.phi = Math.max(-1.2, Math.min(1.2, view.phi + dy * 0.008));
+        const sg = view.invert ? -1 : 1;   // by default the cube follows the finger
+        view.theta -= sg * dx * 0.008;
+        view.phi = Math.max(-1.2, Math.min(1.2, view.phi + sg * dy * 0.008));
         lastX = ev.clientX; lastY = ev.clientY;
         placeCamera();
         moved = true;
@@ -315,8 +429,12 @@
         run([move]);
       }
     });
-    const end = () => { down = null; orbiting = false; };
-    canvas.addEventListener('pointerup', end);
+    const end = () => { down = null; orbiting = false; tapHit = null; };
+    // a press and release without dragging is a tap on a piece
+    canvas.addEventListener('pointerup', (ev) => {
+      if (tapHit && down && Math.hypot(ev.clientX - tapX, ev.clientY - tapY) < 8 && view.onTap) view.onTap(tapHit.piece.i);
+      end();
+    });
     canvas.addEventListener('pointercancel', end);
 
     resize();
@@ -330,8 +448,15 @@
       applyStyle, sync, run, resize, placeCamera,
       setGlow(indices) { view.glow = new Set(indices); sync(); },
       clearGlow() { view.glow = new Set(); sync(); },
+      setMarks(gold, turn) { view.glow = new Set(gold || []); view.turn = new Set(turn || []); sync(); },
+      setArrow, setHand, swipeHint, swipeGlyph,
+      setSpeed(f) { view.speed = f; },
+      setInvert(b) { view.invert = !!b; },
+      /** Stops automatic moves that have not started yet (the one turning now finishes). */
+      cancelAuto() { view.queue = view.queue.filter((q) => q.done || !(q.opts.auto || q.opts.slow)); },
       reset(state) { view.state = state; sync(); },
       isBusy: () => view.busy,
+      debug: { camera, project, dragToMove },
     });
     return view;
   }
