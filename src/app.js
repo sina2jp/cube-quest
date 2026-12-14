@@ -1038,12 +1038,13 @@
   function bindKeys() {
     let pending = '';
     document.addEventListener('keydown', (e) => {
-      if (e.target.matches('input, textarea')) return;
+      const tg = e.target && e.target.nodeType === 1 ? e.target : null;   // keys can also arrive from the document itself
+      if (tg && tg.matches('input, textarea')) return;
       const k = e.key;
       if (k === ' ') { e.preventDefault(); hint(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (k === 'Escape') { e.preventDefault(); stopAuto(); return; }
-      if (e.target.closest && e.target.closest('button') && (k === 'Enter')) return;   // Enter on a focused button presses that button
+      if (tg && tg.closest('button') && k === 'Enter') return;   // Enter on a focused button presses that button   // Enter on a focused button presses that button
       if (k === 'Enter') { e.preventDefault(); if (enterFn && !view.isBusy()) enterFn(); return; }
       if (k === 'Backspace') { e.preventDefault(); undoLast(); return; }
       if (k === '+' || k === '=' || k === 'Add') { e.preventDefault(); setSpeed(S.speed / 1.5); return; }
