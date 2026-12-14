@@ -57,29 +57,34 @@
   const at = (k, alg) => (k ? `${Y[k]} ${alg} ${C.invert(Y[k]).join(' ')}` : alg);
 
   /** Shortest sequence (<= 4 face turns) that lifts `target` into the top layer without losing `keep`. */
-  function lift(state, target, keep) {
+  function lift(state, target, keep, depth = 4) {
     if (onTop(state, target)) return '';
-    const seq = search(state, (s) => onTop(s, target) && allIn(s, keep), 4);
+    if (!depth) return null;
+    const seq = search(state, (s) => onTop(s, target) && allIn(s, keep), depth);
     return seq ? seq.join(' ') : null;
   }
 
-  /** Lift the piece to the top, then try the taught insertions for this slot. */
-  function solveSlot(state, log, stage, slots, k, keep, cands, pre = ['']) {
+  /** Lift the piece to the top, then try the taught insertions for this slot. A candidate is [lining-up turn, taught
+      moves]. With `split`, the pop-out, the lift, the lining-up turn and the taught moves are kept as separate steps, so
+      a hint shows the taught moves as the lesson writes them (merged, U′ then U R U′ R′ … would read R U′ R′ …). */
+  function solveSlot(state, log, stage, slots, k, keep, cands, pre = [''], depth = 4, split = false) {
     const target = slots[k];
     if (C.inPlace(state, target)) return true;
     for (const p of pre) {
       const start = p ? C.apply(C.clone(state), at(k, p)) : C.clone(state);
       if (!allIn(start, keep)) continue;
-      const up = lift(start, target, keep);
+      const up = lift(start, target, keep, depth);
       if (up === null) continue;
       const base = up ? C.apply(C.clone(start), up) : start;
-      for (const cand of [...cands].sort((a, b) => len(a) - len(b))) {
-        const seq = at(k, cand);
-        const test = C.apply(C.clone(base), seq);
+      for (const cand of [...cands].sort((a, b) => len(a.join(' ')) - len(b.join(' ')))) {
+        const parts = cand.filter(Boolean).map((x) => at(k, x));
+        const test = C.apply(C.clone(base), parts.join(' '));
         if (C.inPlace(test, target) && allIn(test, keep)) {
-          const full = [p ? at(k, p) : '', up, seq].filter(Boolean).join(' ');
-          C.apply(state, full);
-          log.push({ stage, piece: target, moves: C.parse(full) });
+          const all = [p ? at(k, p) : '', up, ...parts].filter(Boolean);
+          for (const seq of split ? all : [all.join(' ')]) {
+            C.apply(state, seq);
+            log.push({ stage, piece: target, moves: C.parse(seq) });
+          }
           return true;
         }
       }
@@ -87,48 +92,53 @@
     return false;
   }
 
-  function stageCross(state, log) {
+  /** Slot order: the piece the learner was working on first (if it is in this list), then the usual order. */
+  const order = (slots, first) => { const f = slots.indexOf(first); return f < 0 ? [0, 1, 2, 3] : [f, ...[0, 1, 2, 3].filter((k) => k !== f)]; };
+
+  function stageCross(state, log, first) {
     const cands = [];
     for (const u of U4) for (const tail of ['F2', FLIP + ' U2', "U' R' F R", "U L F' L'", "F' U' R U F2", "F U' L' U F2"]) {
-      cands.push((u ? u + ' ' : '') + tail);
+      cands.push([(u ? u + ' ' : '') + tail]);
     }
     const done = [];
-    for (let k = 0; k < 4; k++) {
+    for (const k of order(CROSS, first)) {
       if (!solveSlot(state, log, 'cross', CROSS, k, done, cands)) return false;
       done.push(CROSS[k]);
     }
     return true;
   }
 
-  function stageCorners(state, log) {
+  function stageCorners(state, log, first) {
     const cands = [];
     for (const u of U4) {
       let seq = '';
-      for (let n = 1; n <= 6; n++) { seq += (seq ? ' ' : '') + TRIGGER; cands.push((u ? u + ' ' : '') + seq); }
+      for (let n = 1; n <= 6; n++) { seq += (seq ? ' ' : '') + TRIGGER; cands.push([u, seq]); }
     }
     const done = [];
-    for (let k = 0; k < 4; k++) {
+    for (const k of order(CORNERS, first)) {
       const keep = [...CROSS, ...done];
       // a corner stuck in a bottom slot: one trigger lifts it out, then it goes in from the top
-      if (!solveSlot(state, log, 'corners', CORNERS, k, keep, cands, ['', TRIGGER, TRIGGER + ' ' + TRIGGER])) return false;
+      if (!solveSlot(state, log, 'corners', CORNERS, k, keep, cands, ['', TRIGGER, TRIGGER + ' ' + TRIGGER], 4, true)) return false;
       done.push(CORNERS[k]);
     }
     return true;
   }
 
-  function stageMiddle(state, log) {
+  function stageMiddle(state, log, first) {
     const cands = [];
     for (const u of U4) for (const yy of Y) for (const ins of [RIGHT, LEFT]) {
       const body = yy ? `${yy} ${ins} ${C.invert(yy).join(' ')}` : ins;
-      cands.push((u ? u + ' ' : '') + body);
+      cands.push([u, body]);
     }
     const base = [...CROSS, ...CORNERS];
     const done = [];
-    for (let k = 0; k < 4; k++) {
+    for (const k of order(MIDDLE, first)) {
       const keep = [...base, ...done];
       // the edge may sit in a middle slot the wrong way round: an insert pushes it back to the top
       const pre = ['', RIGHT, LEFT, 'y ' + RIGHT + " y'", "y' " + RIGHT + ' y', 'y2 ' + RIGHT + ' y2'];
-      if (!solveSlot(state, log, 'middle', MIDDLE, k, keep, cands, pre)) return false;
+      // no 4-turn lift can bring a middle-layer edge up without breaking the first layer (all 65,088 tried),
+      // so do not search for one (it took seconds): an insert from `pre` pops the edge out instead
+      if (!solveSlot(state, log, 'middle', MIDDLE, k, keep, cands, pre, 0, true)) return false;
       done.push(MIDDLE[k]);
     }
     return true;
@@ -216,7 +226,7 @@
   const stageEdgePlaces = (state, log) => runStage(state, log, 'edge-places', UPERM, C.isSolved, 3);
 
   /** Solves a copy of the cube and returns the steps, or null if something went wrong. */
-  function solve(input) {
+  function solve(input, first) {
     const state = C.clone(input);
     const log = [];
     // the course holds the cube white face down, which is how the model starts; if the cube has been turned
@@ -231,7 +241,7 @@
     const stages = [['cross', stageCross], ['corners', stageCorners], ['middle', stageMiddle], ['yellow-cross', stageYellowCross],
       ['yellow-face', stageYellowFace], ['corner-places', stageCornerPlaces], ['edge-places', stageEdgePlaces]];
     for (const [name, fn] of stages) {
-      if (!fn(state, log)) { solve.failedAt = name; solve.lastState = state; return null; }
+      if (!fn(state, log, first)) { solve.failedAt = name; solve.lastState = state; return null; }
     }
     solve.failedAt = null;
     if (!C.isSolved(state)) return null;
@@ -326,8 +336,12 @@
   const MACROS = (function () {
     const bases = ["U R L U2 R' L' U R L U2 R' L'", "U M E M' U' M E' M'", "M E M' U M E' M' U'"];
     const out = [], seen = new Set(['000000']);
+    // slices are written as the face turns they equal (M = R L' x', ...): the coach looks positions up with the
+    // centres put home, so a plan must keep the centres where they are or its positions would never match
+    const SLICE = { M: "R L' x'", E: "U D' y'", S: "F' B z" };
+    const faces = (seq) => C.parse(seq).flatMap((m) => (SLICE[m[0]] ? (m[1] === '2' ? [m[0], m[0]] : [m]).flatMap((q) => (q[1] === "'" ? C.invert(SLICE[q[0]]) : C.parse(SLICE[q[0]]))) : [m]));
     for (const b of bases) for (const r of ROTS) {
-      const seq = clean([...r.seq, ...C.parse(b), ...C.invert(r.seq)]);
+      const seq = clean([...r.seq, ...faces(b), ...C.invert(r.seq)]);
       const st = C.apply(C.solved(), seq);
       if (!PIECES_ONLY(st) || st.cubies.some((c) => c.home.filter((v) => v).length === 1 && c.p.join() !== c.home.join())) continue;
       const tw = twists(st);
@@ -379,7 +393,7 @@
       "how far along the plan we are", so the coach can follow the learner without solving again. */
   function plan(input, opts = {}) {
     const n = normalize(input).state;
-    const r = C.isSolved(n) ? { steps: [] } : solve(n);
+    const r = C.isSolved(n) ? { steps: [] } : solve(n, opts.first);
     if (!r) return null;
     const steps = [];
     for (const st of r.steps) {
@@ -396,6 +410,39 @@
     return finish(n, steps, opts);
   }
 
+  /** Where the learner is on the coach's plan. `at` is the index the coach showed last (or null), `last` the
+      learner's last move. Following by index first means a plan that passes one position twice (a step ends F', the
+      next starts F) can never send the learner back round a loop; looking the position up is the fallback. A quarter
+      turn of a planned half turn is still on the plan: `half` is then true and `k` stays on that move. */
+  function follow(plan, state, twist, at, last) {
+    const n = normalize(state), key = ckey(n.state, twist);
+    if (!plan) return { n, key };
+    if (at != null && plan.keys[at] === key) return { n, key, k: at };
+    if (at != null && plan.keys[at + 1] === key) return { n, key, k: at + 1 };
+    // one quarter of a planned half turn, checked before the look-up: that position can also lie elsewhere on the plan
+    // (after a step that ends U', the first quarter of a U2 is where the kid was one move before)
+    if (/^[UDFBRL]'?$/.test(last || '')) {
+      const nb = normalize(C.apply(C.clone(state), C.invertMove(last))), kb0 = ckey(nb.state, twist);
+      const kb = at != null && plan.keys[at] === kb0 ? at : plan.index.get(kb0);
+      if (kb !== undefined && kb < plan.flat.length) {
+        const mv = mapMove(plan.flat[kb].mv, nb.M);
+        if (mv[0] === last[0] && mv.endsWith('2')) return { n, key, k: kb, half: true };
+      }
+    }
+    return { n, key, k: plan.index.get(key) };
+  }
+  /** For a lesson that teaches its own method, whose plan must not be swapped for the layer method: how many of the
+      learner's last moves to undo to be back on the plan (0 if on it), or -1 if more than `max` would be needed. */
+  function wayBack(plan, state, twist, history, max = 8) {
+    const s = C.clone(state);
+    for (let u = 0; u <= Math.min(max, history.length); u++) {
+      if (u) C.apply(s, C.invertMove(history[history.length - u]));
+      const k = plan.index.get(ckey(normalize(s).state, twist));
+      if (k !== undefined) return u;
+    }
+    return -1;
+  }
+
   /** The next few moves from here, for a hint. */
   function hint(state) {
     const s = solve(state);
@@ -404,5 +451,5 @@
     return step ? { stage: step.stage, moves: step.moves } : null;
   }
 
-  return { solve, hint, plan, planFrom, twists, ckey, centrePlan, MACROS, normalize, mapMove, clean, ROTS, search, withAlg, runStage, ALGS: { YELLOW_CROSS, SUNE, APERM, UPERM }, CROSS, CORNERS, MIDDLE, faceUp, crossUp, cornersPlaced };
+  return { solve, hint, plan, planFrom, follow, wayBack, twists, ckey, centrePlan, MACROS, normalize, mapMove, clean, ROTS, search, withAlg, runStage, ALGS: { YELLOW_CROSS, SUNE, APERM, UPERM }, CROSS, CORNERS, MIDDLE, faceUp, crossUp, cornersPlaced };
 });

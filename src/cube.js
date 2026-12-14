@@ -14,9 +14,9 @@
   // Faces in a fixed order. The vector is the direction that face points.
   const FACES = ['U', 'D', 'F', 'B', 'R', 'L'];
   const VEC = { U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1], R: [1, 0, 0], L: [-1, 0, 0] };
-  // The course holds the cube white face down, so that is how a solved cube starts here:
-  // yellow up, white down, green front, blue back, red right, orange left.
-  const COLOR = { U: 'Y', D: 'W', F: 'G', B: 'B', R: 'R', L: 'O' };
+  // The course holds the cube white face down, so that is how a solved cube starts here. The colours sit as on a
+  // store-bought cube: yellow up, white down, green front, blue back, orange right, red left.
+  const COLOR = { U: 'Y', D: 'W', F: 'G', B: 'B', R: 'O', L: 'R' };
 
   const AXIS = { U: 1, D: 1, F: 2, B: 2, R: 0, L: 0 };      // which coordinate the slice is chosen by
   const SIGN = { U: 1, D: -1, F: 1, B: -1, R: 1, L: -1 };   // which end of that axis
@@ -63,7 +63,7 @@
     return { ax, sg: v[ax] };
   }
 
-  /** One quarter turn (or several) of a face. `turns` is 1 (clockwise), -1 (anticlockwise) or 2.
+  /** One quarter turn (or several) of a face. `turns` is 1 (clockwise), -1 (counterclockwise) or 2.
       Face letters mean what the person in front of the cube sees: R is the face on their right, always. */
   function turn(state, face, turns = 1) {
     const ax = AXIS[face], sg = SIGN[face];
