@@ -203,7 +203,14 @@
       });
     }
 
-    /** Queues moves. `opts.fast` for replaying a long sequence. */
+    // How fast the cube turns when the app moves it rather than the person:
+    // a slower quarter turn, then a short gap before the next move.
+    const AUTO_TURN_MS = 420;
+    const AUTO_GAP_MS = 260;
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    /** Queues moves. `opts.auto` when the app turns the cube itself;
+        `opts.fast` for scrambling and undo. */
     function run(moves, opts = {}) {
       const list = C.parse(moves);
       view.queue.push(...list.map((m) => ({ m, opts })));
@@ -215,10 +222,19 @@
       while (view.queue.length) {
         const item = view.queue.shift();
         if (item.done) { item.done(); continue; }
-        const ms = item.opts.fast ? 60 : reduced() ? 20 : 170;
+        // opts.auto: the app is turning the cube itself (a hint walkthrough, an
+        // algorithm, a demonstration). Those go at a pace you can follow.
+        const ms = item.opts.auto ? (reduced() ? 90 : AUTO_TURN_MS)
+          : item.opts.fast ? 60
+          : reduced() ? 20 : 170;
         if (item.opts.onStep) item.opts.onStep(item.m);
         await animate(item.m, ms);
         view.onMove(item.m, item.opts);
+        // A breath between automatic moves, so each one reads separately.
+        if (item.opts.auto) {
+          const next = view.queue[0];
+          if (next && !next.done) await pause(reduced() ? 120 : AUTO_GAP_MS);
+        }
       }
       view.busy = false;
       view.onIdle();

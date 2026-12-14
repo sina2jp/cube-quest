@@ -210,7 +210,7 @@
   // ---- actions ------------------------------------------------------------
   function runAlg(alg) {
     S.runs++;
-    view.run(alg);
+    view.run(alg, { auto: true });
   }
   function showChanged(alg) {
     const before = CQ.clone(view.state);
@@ -221,7 +221,7 @@
       if (!c.p.every((v, k) => v === b.p[k]) || !c.o.every((v, k) => v === b.o[k])) moved.push(i);
     });
     S.runs++;
-    view.run(alg).then(() => {
+    view.run(alg, { auto: true }).then(() => {
       view.setGlow(moved);
       const n = moved.filter((i) => view.state.cubies[i].home.filter((v) => v !== 0).length > 1).length;
       say(t(UI.glowMsg).replace('%n', String(n)));
@@ -242,7 +242,7 @@
   }
   function playButton(moves) {
     const b = el('button', 'btn small', t(UI.run));
-    b.onclick = () => { if (view.isBusy()) return; S.runs++; b.disabled = true; view.run(moves, { fast: true }); };
+    b.onclick = () => { if (view.isBusy()) return; S.runs++; b.disabled = true; view.run(moves, { auto: true }); };
     return b;
   }
 
