@@ -367,7 +367,10 @@
   /** Every finished turn: who made it? The kid (a drag, a key, Undo, Run, Show me), a helper ("Do it for me", Simin)
       or the app itself (Scramble). Lessons count only the kid's own work. */
   function moved(m, o) {
-    S.history.push(m);
+    // the "2" key's quarter turn and the same quarter just before it are one half turn: one Undo takes it all back, and
+    // a wrong half turn gets the one-step Oops card like any other wrong turn
+    if (o && o.half && S.history[S.history.length - 1] === m) S.history[S.history.length - 1] = m[0] + '2';
+    else S.history.push(m);
     S.moves++;
     const who = (o && o.who) || (o && (o.auto || o.slow) ? 'help' : 'kid');
     S.lastWho = who;
@@ -426,7 +429,8 @@
     S.homeTodo = l.goal.kind === 'pieces' ? (l.goal.pieces || []).filter((p) => !CQ.inPlace(n, p)) : [];
     S.homeBest = 0;
   }
-  /** A long practice gets a small milestone each time one more goal piece is home: "⭐ 2 of 4 home!" (no confetti). */
+  /** A long practice gets a small milestone each time one more goal piece is home: "⭐ 2 of 4 home!" (no confetti).
+      The last one ("⭐ 4 of 4") comes with the finish card: lastStar, from checkGoal. */
   function milestone() {
     const todo = S.homeTodo || [];
     if (!S.solo || G.active || S.finished || todo.length < 2) return;
@@ -544,10 +548,18 @@
       const last = S.lesson >= LESSONS.length - 1;
       G.redraw = () => card({ finish: true, big: t(UI.helpDone),
         buttons: (last ? [] : [[t(UI.nextLesson), () => loadLesson(S.lesson + 1), true]]).concat([[t(UI.tryMyself), () => freshTry(l), last]]) });
+      lastStar();
       return;
     }
-    if (S.done.has(l.id)) { cheer(l); return; }  // done before (maybe with help): the kid's own finish still gets its cheer
-    finish(l);
+    if (S.done.has(l.id)) cheer(l);              // done before (maybe with help): the kid's own finish still gets its cheer
+    else finish(l);
+    lastStar();
+  }
+  /** The last milestone of a practice that has them, "⭐ 3 of 3 home!", shows with its finish card, on the same line as
+      the others (milestone() leaves it out: the finish card replaces the coach card at that very moment). */
+  function lastStar() {
+    const n = (S.homeTodo || []).length;
+    if (n >= 2) note(t(UI.homeStar).replace('%n', fnum(n)).replace('%t', fnum(n)));
   }
   function finish(l, quiet) {
     if (S.done.has(l.id)) return;
@@ -677,7 +689,7 @@
     const seenOk = S.seen.has(l.id);
     const li1 = el('li', seenOk ? 'ok' : '');
     li1.append(el('span', 'tick', seenOk ? '✓' : '1'), el('span', null, doing ? t(UI.gTitle) : t(UI.seeTask)));
-    if (doing && G.active && G.id === l.id) li1.append(el('small', 'state', t(UI.stepOf).replace('%a', fnum(G.taps.length > G.tapK ? G.tapK + 1 : G.taps.length + G.k + 1)).replace('%b', fnum(G.taps.length + G.moves.length))));
+    if (doing && G.active && G.id === l.id) li1.append(el('small', 'state', t(UI.stepOf).replace('%a', fnum(G.taps.length > G.tapK ? G.tapK + 1 : Math.min(G.taps.length + G.k + 1, G.taps.length + G.moves.length))).replace('%b', fnum(G.taps.length + G.moves.length))));
     else if (doing && seenOk) { const gb = el('button', 'btn small', t(UI.gAgain)); gb.onclick = () => startGuide(l); li1.append(gb); }
     const li2 = el('li', goalOk ? 'ok' : '');
     li2.append(el('span', 'tick', goalOk ? '✓' : '2'), el('span', null, P.task ? t(P.task) : t(l.doThis)));
@@ -986,12 +998,15 @@
     }
     else if (!G.wrong) G.wrong = S.history[S.history.length - 1] || '?';
     if (figCache && figCache.fig && figCache.fig._go) figCache.fig._go(G.k);
-    if (G.k >= G.moves.length) { guideFinish(); return; }
+    // a guess placed after the last move (at = the number of moves) is asked before the end: only here, with the cube
+    // at rest after that move's turn (lesson 7: "Back to solved" over a solved cube, not halfway round). It used to be
+    // skipped, so such a guess had to sit before an earlier move.
+    if (G.k >= G.moves.length && !(G.f.asks || []).some((a) => a.at === G.k && !G.asked.has(a))) { guideFinish(); return; }
     const off = G.taps.length;
     const P = { k: off + G.k, n: off + G.moves.length };
     // 3. whole-cube turns are done for you
     const mv = G.moves[G.k];
-    if (/^[xyz]/.test(mv)) {
+    if (mv && /^[xyz]/.test(mv)) {
       G.rotating = true;
       card({ progress: P, done: capNow() || null, big: t(UI.gTurning) });
       setTimeout(() => { if (G.active) view.run([mv], { auto: true }).then(() => { G.rotating = false; G.k++; guideUpdate(); }); else G.rotating = false; }, 900);
@@ -1128,18 +1143,20 @@
   function coachHide() { box().hidden = true; view.setMarks([], []); view.setArrow(null); view.setHand(null); }
   // A new button does not catch a tap meant for the old one (CEO, round 2): a kid tapping Run or "Turn the whole cube"
   // fast must not land the next tap on whatever replaces it, such as the cheer card's "Next lesson". The buttons of a
-  // card that replaces a Run or turn card, and those of a finish card, ignore taps and Enter for 700 ms after they
-  // show. #coach carries data-wait meanwhile (tests wait for it to go, as a kid reading the new card would).
-  const TAP_GUARD_MS = 700;
+  // card that replaces a Run or turn card ignore taps and Enter for 700 ms after they show; those of a finish card for
+  // 1.5 s (round 3: a kid tapping Run in a rhythm taps again up to 1.5 s after the cube stops, and that tap skipped the
+  // whole finale). #coach carries data-wait meanwhile (tests wait for it to go, as a kid reading the new card would).
+  const TAP_GUARD_MS = 700, FINISH_GUARD_MS = 1500;
   let lastPri = '', guardUntil = 0, guardTimer = 0;
   function armGuard(pri, finishCard) {
     const was = lastPri;
     lastPri = pri || '';
     if (lastPri === was || !(finishCard || was === t(UI.run) || was.startsWith(t(UI.whole)))) return;
-    guardUntil = performance.now() + TAP_GUARD_MS;
+    const ms = finishCard ? FINISH_GUARD_MS : TAP_GUARD_MS;
+    guardUntil = performance.now() + ms;
     box().dataset.wait = '1';
     clearTimeout(guardTimer);
-    guardTimer = setTimeout(() => { delete box().dataset.wait; }, TAP_GUARD_MS);
+    guardTimer = setTimeout(() => { delete box().dataset.wait; }, ms);
   }
   const guarded = (fn) => (fn ? (...a) => (performance.now() < guardUntil ? undefined : fn(...a)) : fn);
   function coachShow(parts) {
@@ -1335,13 +1352,35 @@
     });
     pulse('#coach .btn.pri');
   }
+  /** "Press Run 6 times" (goal 'order'): how many of the last moves took the cube off the Run path (the start after
+      0-5 Runs); 0 on it, or while the kid does the trigger by hand from it (R, R U, R U R′ so far). Off it, six Runs
+      never bring the cube home (round 3, r3-verify P2). */
+  function offRunPath(l) {
+    const s = CQ.solved(), path = new Set(), alg = CQ.parse(l.alg), h = S.history, now = CQ.facelets(view.state);
+    if (l.setup) CQ.apply(s, l.setup);
+    const p = CQ.clone(s);
+    for (let k = 0; k < (l.goal.times || 6); k++) path.add(CQ.facelets(k ? CQ.apply(p, l.alg) : p));
+    if (path.has(now)) return 0;                 // on it: no need to read the history (it grows with every Run)
+    // the cube after each move of the history. Just after an Undo the history still ends with the Undo's own move
+    // for a moment (it comes off when the Undo has finished), so it is read only as far as the cube as it is now.
+    const at = [CQ.facelets(s)].concat(h.map((m) => CQ.facelets(CQ.apply(s, m))));
+    const n = at.lastIndexOf(now);
+    let j = n;
+    while (j > 0 && !path.has(at[j])) j--;
+    if (n < 0 || !path.has(at[j])) return 0;     // not reached from the path (a cube set some other way): no Oops
+    const since = h.slice(j, n);                 // the moves since the cube was last on the path
+    return since.length < alg.length && since.every((m, i) => m === alg[i]) ? 0 : n - j;
+  }
   function coachLesson(l) {
     const g = l.goal;
     // a slipped swipe turned a middle slice, or the whole cube turned: not a face turn, so it does not count. The same
-    // card as a wrong layer anywhere else: one clear way back (Undo; the dot shows the turn that undoes it).
-    if (turnTask(l) && !centersHome()) {
+    // card as a wrong layer anywhere else: one clear way back (Undo; the dot shows the turn that undoes it). So does a
+    // stray turn in "Press Run 6 times": its Undo goes back to the Run path in one tap, and the Run count stays.
+    const off = g.kind === 'order' ? offRunPath(l) : 0;
+    if ((turnTask(l) && !centersHome()) || off) {
       const last = S.history[S.history.length - 1], back = last ? CQ.invertMove(last) : null;
-      card({ tone: 'oops', big: t(UI.oops), sub: t(UI.oopsSub), move: back && !/^[xyz]/.test(back) ? back : null, buttons: [[t(UI.gUndo), undoLast, true]] });
+      card({ tone: 'oops', big: t(UI.oops), sub: t(UI.oopsSub), move: back && !/^[xyz]/.test(back) ? back : null,
+        buttons: [[t(UI.gUndo), off ? () => undoMoves(off) : undoLast, true]] });
       return;
     }
     if (g.kind === 'moves') {
@@ -1377,10 +1416,9 @@
   function bindButtons() {
     $('#scramble').onclick = () => { view.run(CQ.scramble(20), { fast: true, who: 'app' }); };
     $('#reset').onclick = () => { forgetPractice(lesson().id); loadLesson(S.lesson); };
-    $('#undo').onclick = () => {
-      const last = S.history.pop();
-      if (last) view.run([CQ.invertMove(last)], { fast: true }).then(() => S.history.pop());
-    };
+    // the same as Backspace: not while the cube is turning (an Undo queued behind a Run would take back the wrong move,
+    // and the history would no longer lead to the cube: lesson 7 needs it to)
+    $('#undo').onclick = undoLast;
     $('#hint').onclick = hint;
     $('#lang').onclick = () => {
       S.lang = S.lang === 'fa' ? 'en' : 'fa';
@@ -1559,6 +1597,12 @@
     const last = S.history.pop();
     if (last) view.run([CQ.invertMove(last)], { fast: true }).then(() => S.history.pop());
   }
+  /** The last n moves undone in one go (lesson 7's Oops card: back to the Run path in one tap). */
+  function undoMoves(n) {
+    if (view.isBusy()) return;
+    const back = S.history.splice(-n).reverse().map((m) => CQ.invertMove(m));
+    if (back.length) view.run(back, { fast: true }).then(() => S.history.splice(-back.length));
+  }
   function stopAuto() {
     view.cancelAuto();
     if (G.active && G.auto) { G.paused = true; clearTimeout(G.timer); }
@@ -1566,12 +1610,18 @@
     setTimeout(() => { if (G.active) guideUpdate(); }, 50);
   }
   function bindKeys() {
-    let pending = '';
+    // "2" right after a letter is a half turn in all: the letter's quarter turn once more ("u" then "2" = U U = U2).
+    // It used to add a half turn to the quarter already made (U then U2 = U′). Any other key in between, or a pause of
+    // more than a second, ends the chance; the two quarters are kept as one half turn (see moved: one Undo).
+    let pending = null;
     document.addEventListener('keydown', (e) => {
       if (!keyboardSeen && e.isTrusted && touchFirst()) { keyboardSeen = true; if (view && !view.isBusy()) { renderPanel(); coachUpdate(); } }
       const tg = e.target && e.target.nodeType === 1 ? e.target : null;   // keys can also arrive from the document itself
       if (tg && tg.matches('input, textarea')) return;
       const k = e.key;
+      // the 2 key, also with Shift still held from a Shift+letter (then it may say '@')
+      const half = (k === '2' || e.code === 'Digit2') && pending && performance.now() - pending.at < 1000 ? pending.move : null;
+      if (!/^(Shift|Control|Alt|Meta|CapsLock)$/.test(k)) pending = null;
       if (k === ' ') { e.preventDefault(); hint(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (k === 'Escape') { e.preventDefault(); stopAuto(); return; }
@@ -1587,14 +1637,13 @@
       if (k === 'ArrowRight') { e.preventDefault(); view.run([inv ? 'y' : "y'"]); return; }
       if (k === 'ArrowUp') { e.preventDefault(); view.run([inv ? "x'" : 'x']); return; }
       if (k === 'ArrowDown') { e.preventDefault(); view.run([inv ? 'x' : "x'"]); return; }
-      if (k === '2' && pending) { view.run([pending + '2']); pending = ''; return; }
+      if (half) { view.run([half], { half: true }); return; }
       const letter = k.toLowerCase();
       if ('udfbrlmes'.includes(letter) && letter.length === 1) {
         const face = letter.toUpperCase();
         const prime = e.shiftKey || (k.length === 1 && k >= 'A' && k <= 'Z');
         const move = prime ? face + "'" : face;
-        pending = face;
-        setTimeout(() => { if (pending === face) pending = ''; }, 600);
+        pending = { move, at: performance.now() };
         view.run([move]);
       }
     });
