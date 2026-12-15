@@ -24,8 +24,8 @@
       'cross-why': { learn: L('Line the edge up, then F2 drops it in.', 'لبه را هم‌راستا کن، بعد با F2 بینداز پایین.'), task: L('Put the white–green edge home.', 'لبه‌ی سفید–سبز را به خانه ببر.') },
       'cross-four': { learn: L('Edge in the wrong place? Lift it up first.', 'لبه جای اشتباه است؟ اول بیاورش بالا.'), task: L('Finish the white cross.', 'صلیبِ سفید را تمام کن.') },
       trigger: { learn: L('R U R′ U′ drops a corner in.', 'R U R′ U′ گوشه را جا می‌اندازد.'), task: L('Press Run until the corner drops in.', '«اجرا» را بزن تا گوشه سرِ جایش بیفتد.') },
-      'trigger-why': { learn: L('Repeat any move enough and it comes home.', 'هر حرکتی را به‌اندازه تکرار کنی، به خانه برمی‌گردد.'), task: L('Press Run 6 times.', '۶ بار «اجرا» را بزن.') },
-      'first-four': { learn: L('Turn the cube, reuse the same move.', 'مکعب را بچرخان، همان حرکت را دوباره بزن.'), task: L('Finish the white layer.', 'لایه‌ی سفید را تمام کن.') },
+      'trigger-why': { learn: L('Repeat the trigger: the cube always comes back.', 'ماشه را تکرار کن: مکعب همیشه برمی‌گردد.'), task: L('Press Run 6 times.', '۶ بار «اجرا» را بزن.') },
+      'first-four': { learn: L('Turn the whole cube: one trigger fills every slot.', 'کلِ مکعب را بچرخان: یک ماشه همه‌ی جاها را پر می‌کند.'), task: L('Turn the whole cube, then Run, for each corner.', 'برای هر گوشه، کلِ مکعب را بچرخان و «اجرا» را بزن.') },
       insert: { learn: L('Open the slot, close it: edge in.', 'جا را باز کن، ببند: لبه تو رفت.'), task: L('Put the green–orange edge in.', 'لبه‌ی سبز–نارنجی را جا بینداز.') },
       'insert-stuck': { learn: L('Stuck piece? Pop it out first.', 'قطعه گیر کرده؟ اول بیرونش بیاور.'), task: L('Finish two layers.', 'دو لایه را تمام کن.') },
       'yellow-cross': { learn: L('F, trigger, F′ turns edges yellow-side up.', 'F، ماشه، F′ لبه‌ها را زرد-رو می‌کند.'), task: L('Make the yellow cross.', 'صلیبِ زرد را بساز.') },
@@ -42,7 +42,7 @@
       'two-look-oll': { learn: L('A yellow top in two looks.', 'بالای زرد در دو نگاه.'), task: L('Make the whole top yellow.', 'کلِ بالا را زرد کن.') },
       'two-look-pll': { learn: L('The last layer in two looks.', 'لایه‌ی آخر در دو نگاه.'), task: L('Finish the cube.', 'مکعب را تمام کن.') },
       lookahead: { learn: L('Speed comes from fewer pauses.', 'سرعت از مکثِ کمتر می‌آید.'), task: L('Solve two layers without stopping.', 'دو لایه را بی‌توقف حل کن.') },
-      roux: { learn: L('Another way to solve: build blocks.', 'راهی دیگر برای حل: بلوک بساز.'), task: L('Build the left block in 3 steps.', 'بلوکِ چپ را در ۳ گام بساز.') },
+      roux: { learn: L('Another way to solve: build blocks.', 'راهی دیگر برای حل: بلوک بساز.'), task: L('Build the left block, one piece at a time.', 'بلوکِ چپ را بساز، یکی‌یکی.') },
     },
     // Shown when a kid finishes a lesson's practice, and when a whole chapter is done (read by app.js, with a fallback).
     cheers: {

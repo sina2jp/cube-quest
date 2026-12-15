@@ -107,9 +107,9 @@
           title: L('Why repeating works', 'چرا تکرار جواب می‌دهد'),
           simin: L('Do the trigger six times and the cube comes back. That is not luck.', 'ماشه را شش بار بزن، مکعب برمی‌گردد. این شانس نیست.'),
           why: L(
-            'Repeat any sequence often enough and a cube always returns to where it started: the number of positions is finite, so the trail has to close. For R U R′ U′ the number is six, so repeating it can never ruin your cube. Watch the corner: one pass lifts it out, the next drops it back in, and each time it lands it has turned a third of a turn. That is why a corner waiting on top lands correctly after one, three or five passes.',
-            'هر دنباله‌ای را که به‌قدرِ کافی تکرار کنی، مکعب به حالتِ اول برمی‌گردد: تعدادِ حالت‌ها محدود است، پس مسیر ناچار بسته می‌شود. برای R U R′ U′ این عدد شش است، پس تکرارش هرگز مکعب را خراب نمی‌کند. گوشه را نگاه کن: یک دور بیرونش می‌آورد و دورِ بعد دوباره می‌اندازدش تو، و هر بار که می‌نشیند یک‌سومِ دور چرخیده است. برای همین گوشه‌ای که بالا منتظر است بعد از یک، سه یا پنج دور درست می‌نشیند.'),
-          idea: L('Counting how many repeats bring a sequence home is called its order. The trigger has order six.', 'به تعدادِ تکرارهایی که یک دنباله را به خانه برمی‌گرداند «مرتبه» می‌گویند. مرتبه‌ی ماشه شش است.'),
+            'A cube can only be mixed up in so many ways. So if you keep repeating the same moves, you have to come back to the start, like a merry-go-round that always brings you back to where you got on. For R U R′ U′ the ride is six runs long, so repeating it can never ruin your cube. Watch the corner: one run lifts it out, the next drops it back in, turned a third of a turn. That is why a corner waiting on top lands after one, three or five runs.',
+            'مکعب فقط به تعدادِ محدودی شکل به‌هم می‌ریزد. پس اگر همان حرکت‌ها را بارها تکرار کنی، ناچار به اول برمی‌گردی، مثلِ چرخ‌وفلکی که همیشه تو را به همان جایی برمی‌گرداند که سوار شدی. برای R U R′ U′ این دور شش اجرا طول می‌کشد، پس تکرارش هیچ‌وقت مکعبت را خراب نمی‌کند. گوشه را نگاه کن: یک اجرا بیرونش می‌آورد و اجرای بعد دوباره می‌اندازدش تو، ولی یک‌سومِ دور چرخیده. برای همین گوشه‌ای که بالا منتظر است بعد از یک، سه یا پنج اجرا سرِ جایش می‌نشیند.'),
+          idea: L('Six runs of the trigger bring every piece home, so repeating it is always safe. A corner on top drops in after one, three or five runs.', 'شش اجرای ماشه همه‌ی قطعه‌ها را به خانه برمی‌گرداند، پس تکرارش همیشه بی‌خطر است. گوشه‌ای که بالاست بعد از یک، سه یا پنج اجرا می‌افتد تو.'),
           doThis: L('Press Run six times and watch it come back.', 'شش بار «اجرا» را بزن و ببین برمی‌گردد.'),
           alg: "R U R' U'",
           goal: { kind: 'order', alg: "R U R' U'", times: 6 },
@@ -117,14 +117,16 @@
         {
           id: 'first-four',
           title: L('All four corners', 'هر چهار گوشه'),
-          simin: L('Same trigger, four corners. Turn the cube so the slot you want is always at the front-right.', 'همان ماشه، چهار گوشه. مکعب را طوری بچرخان که خانه‌ی موردِ نظر همیشه جلو-راست باشد.'),
+          simin: L('Same trigger, four corners. Turn the whole cube so the slot you want is at the front-right.', 'همان ماشه، چهار گوشه. کلِ مکعب را بچرخان تا خانه‌ی موردِ نظرت جلو-راست بیاید.'),
           why: L(
             'One algorithm covering four places is the oldest trick in cubing: do not learn a new sequence for each spot, move the cube instead. Later methods do the same thing, which is why learning one trigger properly is worth more than learning four by heart.',
             'یک الگوریتم برای چهار جا، قدیمی‌ترین ترفندِ مکعب است: به‌جای یاد گرفتنِ دنباله‌ی تازه برای هر جا، خودِ مکعب را بچرخان. روش‌های بعدی هم همین کار را می‌کنند؛ برای همین یک ماشه را خوب یاد گرفتن از حفظ‌کردنِ چهارتا ارزش بیشتری دارد.'),
-          idea: L('First layer done: the whole white face, and a matching band of color around the bottom. A white corner stuck in the bottom layer? Hold it at the front-right and do the trigger once: it pops up to the top.', 'لایه‌ی اول تمام: تمامِ وجهِ سفید، و یک نوارِ هم‌رنگ دورِ پایین. گوشه‌ی سفیدی در لایه‌ی پایین گیر کرده؟ آن را جلو-راست بگیر و یک بار ماشه بزن: می‌پرد بالا.'),
-          doThis: L('Finish the first layer.', 'لایه‌ی اول را تمام کن.'),
+          idea: L('First layer done: the whole white face, and a matching band of color around the bottom. For each corner: turn the top until it sits right above its slot. Turn the whole cube so that slot is at the front-right, then do the trigger (Run) until it drops in. A white corner stuck in the bottom layer? Turn the whole cube so it is at the front-right and do the trigger once: it pops up to the top.', 'لایه‌ی اول تمام: تمامِ وجهِ سفید، و یک نوارِ هم‌رنگ دورِ پایین. برای هر گوشه: بالا را بچرخان تا گوشه درست بالای خانه‌اش بنشیند. کلِ مکعب را بچرخان تا آن خانه جلو-راست بیاید، بعد ماشه را بزن («اجرا») تا بیفتد تو. گوشه‌ی سفیدی در لایه‌ی پایین گیر کرده؟ کلِ مکعب را بچرخان تا جلو-راست بیاید و یک بار ماشه بزن: می‌پرد بالا.'),
+          doThis: L('Three corners are out. One at a time: turn the whole cube, then Run.', 'سه گوشه سرِ جایشان نیستند. یکی‌یکی: کلِ مکعب را بچرخان، بعد «اجرا» را بزن.'),
           alg: "R U R' U'",
-          setup: "R U R' U' y R U R' U' y' U R U2 R'",
+          // three corners in three different spots: one on top but not lined up, one on top over its slot at the back,
+          // and one stuck in that back slot (the Run that fills the slot pops it up)
+          setup: "R U R' U' y2 R U R' U' y2 U y R U R' U' y'",
           goal: { kind: 'pieces', pieces: ['DF', 'DR', 'DB', 'DL', 'DFR', 'DRB', 'DBL', 'DLF'] },
         },
       ],
@@ -140,7 +142,7 @@
           why: L(
             'U R U′ R′ U′ F′ U F is two halves. The first half (U R U′ R′) carries the edge away and opens the slot. The second half (U′ F′ U F) is the same trigger on the other side, which closes the slot and puts the first-layer corner back where it was. You are not destroying the first layer — you are borrowing from it and paying it back.',
             'دنباله‌ی U R U′ R′ U′ F′ U F دو نیمه است. نیمه‌ی اول (U R U′ R′) لبه را می‌برد و خانه را باز می‌کند. نیمه‌ی دوم (U′ F′ U F) همان ماشه است از سمتِ دیگر، که خانه را می‌بندد و گوشه‌ی لایه‌ی اول را سرِ جایش برمی‌گرداند. لایه‌ی اول را خراب نمی‌کنی، از آن قرض می‌گیری و پس می‌دهی.'),
-          idea: L('Line the edge’s front color up with the front center first. Going right: U R U′ R′ U′ F′ U F. Going left, the mirror: U′ L′ U L U F U′ F′.', 'اول رنگِ جلوییِ لبه را با مرکزِ جلو جور کن. به راست: U R U′ R′ U′ F′ U F. به چپ، قرینه‌اش: U′ L′ U L U F U′ F′.'),
+          idea: L('Turn the whole cube so the edge’s slot is at the front-right. Turn the top until the edge’s front color sits over the matching front center. Then U R U′ R′ U′ F′ U F. Slot at the front-left? Use the mirror: U′ L′ U L U F U′ F′.', 'کلِ مکعب را بچرخان تا خانه‌ی لبه جلو-راست بیاید. بالا را بچرخان تا رنگِ جلوییِ لبه بالای مرکزِ هم‌رنگش در جلو بنشیند. بعد U R U′ R′ U′ F′ U F. خانه جلو-چپ است؟ قرینه‌اش را بزن: U′ L′ U L U F U′ F′.'),
           doThis: L('Put this edge into the front-right slot.', 'این لبه را در خانه‌ی جلو-راست بگذار.'),
           alg: "U R U' R' U' F' U F",
           setup: "F' U' F U R U R'",
@@ -151,8 +153,8 @@
           title: L('When it is stuck the wrong way', 'وقتی وارونه گیر کرده'),
           simin: L('Sometimes the edge is already in its slot, but flipped. Do not fight it.', 'گاهی لبه همان خانه هست ولی وارونه. با آن نجنگ.'),
           why: L(
-            'Run the insert with any other edge and the stuck one pops up to the top, where you can see it. Taking a wrong piece out before putting the right one in is faster than trying to fix it in place — and it is the same lesson as the cross: going backwards on purpose.',
-            'درج را با هر لبه‌ی دیگری اجرا کن تا آن که گیر کرده بپرد بالا و ببینی‌اش. بیرون‌آوردنِ قطعه‌ی اشتباه پیش از گذاشتنِ درست، از تلاش برای تعمیرش سرِ جا سریع‌تر است؛ همان درسِ صلیب: عمداً عقب رفتن.'),
+            'Turn the whole cube so the stuck edge’s slot is at the front-right, then run the insert once with any top edge: the stuck one pops up to the top, where you can see it. Taking a wrong piece out before putting the right one in is faster than trying to fix it in place — and it is the same lesson as the cross: going backwards on purpose.',
+            'کلِ مکعب را بچرخان تا خانه‌ی لبه‌ی گیرکرده جلو-راست بیاید، بعد درج را یک بار با هر لبه‌ی بالایی اجرا کن: آن که گیر کرده می‌پرد بالا و می‌بینی‌اش. بیرون‌آوردنِ قطعه‌ی اشتباه پیش از گذاشتنِ درست، از تلاش برای تعمیرش سرِ جا سریع‌تر است؛ همان درسِ صلیب: عمداً عقب رفتن.'),
           idea: L('Two layers done. From here on, everything happens on the yellow face.', 'دو لایه تمام. از این‌جا به بعد همه‌چیز رویِ وجهِ زرد اتفاق می‌افتد.'),
           doThis: L('Finish both bottom layers.', 'هر دو لایه‌ی پایین را تمام کن.'),
           alg: "U R U' R' U' F' U F",
@@ -172,7 +174,7 @@
           why: L(
             'F R U R′ U′ F′ is the trigger wrapped in F and F′. That wrapping is called a conjugate: set something up, do the thing, undo the set-up. The F brings three top edges into the trigger’s reach; the trigger flips them; the F′ puts the face back. You are using one move you already know in a new place.',
             'دنباله‌ی F R U R′ U′ F′ همان ماشه است که در F و F′ پیچیده شده. به این بسته‌بندی «مزدوج» می‌گویند: چیزی را آماده کن، کار را انجام بده، آماده‌سازی را برگردان. F سه لبه‌ی بالا را به دسترسِ ماشه می‌آورد، ماشه برشان می‌گرداند و F′ وجه را سرِ جایش می‌گذارد. داری همان حرکتِ بلدی را جای تازه‌ای به کار می‌بری.'),
-          idea: L('Dot needs it three times, an L twice, a line once. Hold an L so its arms point up and left; hold a line so it lies across.', 'نقطه سه بار لازم دارد، L دو بار، خط یک بار. L را طوری بگیر که بازوهایش به بالا و چپ باشد؛ خط را افقی بگیر.'),
+          idea: L('Dot needs it three times, an L twice, a line once. Turn the top so an L’s arms point up and left, or a line lies across.', 'نقطه سه بار لازم دارد، L دو بار، خط یک بار. بالا را بچرخان تا بازوهای L به بالا و چپ باشد، یا خط افقی بیفتد.'),
           doThis: L('Make the yellow cross.', 'صلیبِ زرد را بساز.'),
           alg: "F R U R' U' F'",
           setup: "F R U R' U' F' F R U R' U' F'",
@@ -185,7 +187,7 @@
           why: L(
             'Sune is R U R′ U, then R U2 R′: the same short move twice, the second time with a half turn of the top. Think of three screws being turned a third of a turn each. Corner twists always come in balanced sets (you can never twist just one corner), which is why a move that twists three corners is the smallest honest tool there is.',
             'سونه یعنی R U R′ U و بعد R U2 R′: همان حرکتِ کوتاه دو بار، بارِ دوم با نیم‌دورِ بالا. فکر کن سه پیچ هرکدام یک‌سومِ دور چرخانده می‌شود. پیچشِ گوشه‌ها همیشه متوازن است (هیچ‌وقت نمی‌شود فقط یک گوشه را پیچاند)؛ برای همین حرکتی که سه گوشه را می‌پیچاند کوچک‌ترین ابزارِ صادقانه است.'),
-          idea: L('One yellow corner up? Hold it at the front-left. None? Turn the top until the front-left corner shows yellow on its left side. Two? Until it shows yellow facing you. Run Sune, look again, repeat.', 'یک گوشه‌ی زرد رو به بالاست؟ آن را جلو-چپ نگه‌دار. هیچ‌کدام؟ بالا را بچرخان تا گوشه‌ی جلو-چپ زردش را در سمتِ چپ نشان دهد. دوتا؟ تا زردش رو به تو باشد. سونه بزن، دوباره نگاه کن، تکرار کن.'),
+          idea: L('One yellow corner up? Turn the top until it sits at the front-left. None? Turn the top until the front-left corner shows yellow on its left side. Two? Until it shows yellow facing you. Run Sune, look again, repeat.', 'یک گوشه‌ی زرد رو به بالاست؟ بالا را بچرخان تا جلو-چپ بنشیند. هیچ‌کدام؟ بالا را بچرخان تا گوشه‌ی جلو-چپ زردش را در سمتِ چپ نشان دهد. دوتا؟ تا زردش رو به تو باشد. سونه بزن، دوباره نگاه کن، تکرار کن.'),
           doThis: L('Make the whole top face yellow.', 'تمامِ وجهِ بالا را زرد کن.'),
           alg: "R U R' U R U2 R'",
           setup: "R U R' U R U2 R' U R U R' U R U2 R'",
@@ -205,8 +207,8 @@
             'This sequence sends three corners around in a ring and touches nothing else. Why three and not two? Because no sequence of turns can swap just two pieces and leave everything else alone (a later lesson shows why). The smallest clean change is a ring of three. Once you know that, the whole last layer makes sense.',
             'این دنباله سه گوشه را در یک حلقه می‌چرخاند و به بقیه دست نمی‌زند. چرا سه‌تا و نه دوتا؟ چون هیچ دنباله‌ای از چرخش‌ها نمی‌تواند فقط دو قطعه را جابه‌جا کند و بقیه را دست‌نخورده بگذارد (یکی از درس‌های بعدی دلیلش را نشان می‌دهد). کوچک‌ترین تغییرِ تمیز یک حلقه‌ی سه‌تایی است. وقتی این را بدانی، تمامِ لایه‌ی آخر معنا پیدا می‌کند.'),
           idea: L(
-            'Turn the top until one corner sits in its own spot (if no turn works, run the sequence once anywhere). Hold that corner at the front-left and run the sequence once or twice.',
-            'بالا را بچرخان تا یک گوشه سرِ جای خودش بنشیند (اگر با هیچ چرخشی نشد، دنباله را یک بار هرجا اجرا کن). آن گوشه را جلو-چپ نگه‌دار و دنباله را یک یا دو بار اجرا کن.'),
+            'Turn the top until one corner sits in its own spot (if no turn works, run the sequence once anywhere). Turn the whole cube so that corner is at the front-left, then run the sequence once or twice.',
+            'بالا را بچرخان تا یک گوشه سرِ جای خودش بنشیند (اگر با هیچ چرخشی نشد، دنباله را یک بار هرجا اجرا کن). کلِ مکعب را بچرخان تا آن گوشه جلو-چپ بیاید، بعد دنباله را یک یا دو بار اجرا کن.'),
           doThis: L('Put the four corners in their own corners.', 'چهار گوشه را سرِ گوشه‌های خودشان بگذار.'),
           alg: "R' F R' B2 R F' R' B2 R2",
           setup: "R' F R' B2 R F' R' B2 R2",
@@ -219,7 +221,7 @@
           why: L(
             'Same shape of idea, now for edges: a ring of three, nothing else disturbed. If all four edges look wrong, run it once anywhere and you will be left with a three-ring you can aim properly. A move that only makes things look worse is often the move that makes them solvable.',
             'همان ایده، این‌بار برای لبه‌ها: حلقه‌ای از سه‌تا، بی‌آنکه چیزِ دیگری به‌هم بخورد. اگر هر چهار لبه اشتباه به‌نظر می‌رسند، یک بار هرجا اجرا کن تا حلقه‌ی سه‌تایی بماند که بتوانی درست نشانه بگیری. حرکتی که فقط اوضاع را بدتر نشان می‌دهد، اغلب همان حرکتی است که مسئله را حل‌شدنی می‌کند.'),
-          idea: L('Hold the solved edge at the back. One or two runs and the cube is finished.', 'لبه‌ی درست را پشت نگه‌دار. یک یا دو اجرا و مکعب تمام است.'),
+          idea: L('Turn the whole cube so the solved edge is at the back, then run it once or twice: the cube is finished.', 'کلِ مکعب را بچرخان تا لبه‌ی درست پشت بیاید، بعد یک یا دو بار اجرا کن: مکعب تمام است.'),
           doThis: L('Finish the cube.', 'مکعب را تمام کن.'),
           alg: "R U' R U R U R U' R' U' R2",
           setup: "R U' R U R U R U' R' U' R2",
@@ -370,7 +372,8 @@
           coachPlan: [
             { stage: 'block', piece: 'DL', moves: "U L2" },
             { stage: 'block', piece: 'DLF', moves: "U' F U F'" },
-            { stage: 'block', piece: 'DBL', moves: "U2 B' U' B" },
+            { stage: 'block', piece: 'DBL', moves: "y'" },
+            { stage: 'block', piece: 'DBL', moves: "U2 L' U' L" },
           ],
           goal: { kind: 'pieces', pieces: ['DL', 'LF', 'BL', 'DLF', 'DBL'] },
         },
