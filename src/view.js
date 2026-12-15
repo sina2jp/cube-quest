@@ -196,36 +196,41 @@
       view.needs = true;
     }
     /** A curved arrow round the layer that the next move turns, so "R" becomes a picture. */
+    // x, y and z (a turn of the whole cube) get an arrow round the top and one round the bottom, both the same way
     const SPEC = {
       U: [1, 1, -1], D: [1, -1, 1], F: [2, 1, -1], B: [2, -1, 1], R: [0, 1, -1], L: [0, -1, 1], M: [0, 0, 1], E: [1, 0, 1], S: [2, 0, -1],
+      x: [0, 0, -1], y: [1, 0, -1], z: [2, 0, -1],
     };
     function buildArrow(move) {
       if (arrow) { scene.remove(arrow); arrow.traverse((o) => o.geometry && o.geometry.dispose()); arrow = null; }
-      const m = /^([UDFBRLMES])(['2]?)$/.exec(move || '');
+      const m = /^([UDFBRLMESxyz])(['2]?)$/.exec(move || '');
       if (!m) { view.needs = true; return; }
       const [ax, layer, sense] = SPEC[m[1]];
+      const whole = /[xyz]/.test(m[1]);
       const turns = m[2] === "'" ? -1 : m[2] === '2' ? 2 : 1;
       const sgn = Math.sign(sense * turns);
       const A = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
       const a = A[ax], u = A[(ax + 1) % 3], v = A[(ax + 2) % 3];       // u x v = a, so +angle is a +turn about a
       const cam = camera.position;
       const mid = Math.atan2(cam.dot(v), cam.dot(u));
-      const R = 2.3, span = 0.62 * Math.PI;
-      const pts = [];
-      for (let k = 0; k <= 40; k++) {
-        const th = mid - sgn * span / 2 + sgn * span * (k / 40);
-        pts.push(a.clone().multiplyScalar(layer).add(u.clone().multiplyScalar(R * Math.cos(th))).add(v.clone().multiplyScalar(R * Math.sin(th))));
-      }
+      const R = whole ? 2.5 : 2.3, span = (whole ? 0.7 : 0.62) * Math.PI;
       const g = new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.07, 8, false), arrowMat));
-      const heads = turns === 2 ? [40, 26] : [40];
-      for (const h of heads) {
-        const end = pts[h], prev = pts[h - 2];
-        const dir = end.clone().sub(prev).normalize();
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.5, 18), arrowMat);
-        cone.position.copy(end).add(dir.clone().multiplyScalar(0.12));
-        cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-        g.add(cone);
+      for (const lv of whole ? [1.05, -1.05] : [layer]) {
+        const pts = [];
+        for (let k = 0; k <= 40; k++) {
+          const th = mid - sgn * span / 2 + sgn * span * (k / 40);
+          pts.push(a.clone().multiplyScalar(lv).add(u.clone().multiplyScalar(R * Math.cos(th))).add(v.clone().multiplyScalar(R * Math.sin(th))));
+        }
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, whole ? 0.085 : 0.07, 8, false), arrowMat));
+        const heads = turns === 2 ? [40, 26] : [40];
+        for (const h of heads) {
+          const end = pts[h], prev = pts[h - 2];
+          const dir = end.clone().sub(prev).normalize();
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(whole ? 0.24 : 0.2, 0.5, 18), arrowMat);
+          cone.position.copy(end).add(dir.clone().multiplyScalar(0.12));
+          cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+          g.add(cone);
+        }
       }
       arrow = g;
       scene.add(g);

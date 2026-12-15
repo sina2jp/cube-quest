@@ -67,6 +67,23 @@
     shift: ['Shift + ', 'Shift + '],
     keyTwice: ['%k twice', '%k دو بار'],
     doForMe: ['Do it for me', 'خودت بزن'],
+    whole: ['Turn the whole cube', 'کلِ مکعب را بچرخان'],
+    wholeKey: ['Or press the %k key.', 'یا کلیدِ %k را بزن.'],
+    // what a whole-cube turn in a hint is for (solve.js names it on the step)
+    turnWhy: {
+      fr: ['Its spot comes to the front-right.', 'جایش می‌آید جلو-راست.'],
+      fl: ['Its spot comes to the front-left.', 'جایش می‌آید جلو-چپ.'],
+      f: ['Its spot comes to the front.', 'جایش می‌آید جلو.'],
+      slot: ['Its spot comes round to you.', 'جایش می‌آید رو به تو.'],
+      'piece-fr': ['The glowing piece comes to the front-right.', 'قطعه‌ی درخشان می‌آید جلو-راست.'],
+      'piece-f': ['The glowing piece comes to the front.', 'قطعه‌ی درخشان می‌آید جلو.'],
+      piece: ['The glowing piece comes round to you.', 'قطعه‌ی درخشان می‌آید رو به تو.'],
+      down: ['White goes to the bottom, as in the lessons.', 'سفید می‌رود پایین، مثلِ درس‌ها.'],
+      'home-fl': ['The corner that is already home goes to the front-left.', 'گوشه‌ای که سرِ جایش است می‌رود جلو-چپ.'],
+      'home-b': ['The edge that is already home goes to the back.', 'لبه‌ای که سرِ جایش است می‌رود پشت.'],
+      pic: ['The turned picture comes where the moves can fix it.', 'تصویرِ چرخیده می‌آید جایی که حرکت‌ها درستش می‌کنند.'],
+      back: ['Back the way it was, so the next move fits.', 'برگردانش به حالتِ قبل، تا حرکتِ بعدی جور شود.'],
+    },
     doRest: ['Do the rest for me', 'بقیه را خودت بزن'],
     speedNow: ['Automatic moves: %s', 'حرکت‌های خودکار: %s'],
     speedFast: ['faster', 'تندتر'], speedSlow: ['slower', 'آهسته‌تر'], speedNormal: ['normal speed', 'سرعتِ عادی'],
@@ -360,7 +377,7 @@
     if (who === 'kid') { S.kidMoves++; S.kidHistory.push(m); if (/^[UDFBRL]/.test(m) && centersHome()) S.kidTurns++; }
     else if (who === 'help' && turn) { S.helpTurns++; if (G.active) G.helped = true; }
     // the last move of a Run: if that reached the goal, Runs tapped after it are dropped (they would undo it)
-    if (o && o.runLeft && --o.runLeft === 0 && S.solo && !G.active && runTask(lesson()) && goalMet()) view.cancelAuto();
+    if (o && o.runLeft && --o.runLeft === 0 && S.solo && !G.active && runTask(lesson()) && (goalMet() || (coach.target && CQ.inPlace(CQ.normalize(view.state).state, coach.target)))) view.cancelAuto();
     if (S.solo && !G.active) G.redraw = null;      // a cheer or "now you try" card gives way to the next move
   }
   function resetCounts() {
@@ -525,7 +542,7 @@
       // a helper ("Do it for me", "Do the whole step") made moves: the lesson counts, without confetti or "Nice work"
       finish(l, true);
       const last = S.lesson >= LESSONS.length - 1;
-      G.redraw = () => card({ big: t(UI.helpDone),
+      G.redraw = () => card({ finish: true, big: t(UI.helpDone),
         buttons: (last ? [] : [[t(UI.nextLesson), () => loadLesson(S.lesson + 1), true]]).concat([[t(UI.tryMyself), () => freshTry(l), last]]) });
       return;
     }
@@ -560,7 +577,7 @@
     const line = C.practice && C.practice[l.id] ? t(C.practice[l.id]) : t(UI.cheer[cheerKind(l)] || UI.cheer.any);
     const chLine = !chDone ? '' : C.chapter && C.chapter[ch.id] ? t(C.chapter[ch.id]) : t(UI.chapterCheer).replace('%c', t(ch.title));
     const last = S.lesson >= LESSONS.length - 1;
-    G.redraw = () => card({ tone: 'win', kicker: chLine || null, big: '🎉 ' + line,
+    G.redraw = () => card({ finish: true, tone: 'win', kicker: chLine || null, big: '🎉 ' + line,
       buttons: last ? null : [[t(UI.nextLesson), () => loadLesson(S.lesson + 1), true]] });
     celebrate('');
     showOff(l);
@@ -1109,8 +1126,26 @@
   }
   const box = () => $('#coach');
   function coachHide() { box().hidden = true; view.setMarks([], []); view.setArrow(null); view.setHand(null); }
+  // A new button does not catch a tap meant for the old one (CEO, round 2): a kid tapping Run or "Turn the whole cube"
+  // fast must not land the next tap on whatever replaces it, such as the cheer card's "Next lesson". The buttons of a
+  // card that replaces a Run or turn card, and those of a finish card, ignore taps and Enter for 700 ms after they
+  // show. #coach carries data-wait meanwhile (tests wait for it to go, as a kid reading the new card would).
+  const TAP_GUARD_MS = 700;
+  let lastPri = '', guardUntil = 0, guardTimer = 0;
+  function armGuard(pri, finishCard) {
+    const was = lastPri;
+    lastPri = pri || '';
+    if (lastPri === was || !(finishCard || was === t(UI.run) || was.startsWith(t(UI.whole)))) return;
+    guardUntil = performance.now() + TAP_GUARD_MS;
+    box().dataset.wait = '1';
+    clearTimeout(guardTimer);
+    guardTimer = setTimeout(() => { delete box().dataset.wait; }, TAP_GUARD_MS);
+  }
+  const guarded = (fn) => (fn ? (...a) => (performance.now() < guardUntil ? undefined : fn(...a)) : fn);
   function coachShow(parts) {
-    enterFn = parts.buttons && parts.buttons[0] ? parts.buttons[0][1] : null;
+    const pri = parts.buttons && parts.buttons.find((x) => x[2]);
+    armGuard(pri ? pri[0] : '', false);
+    enterFn = parts.buttons && parts.buttons[0] ? guarded(parts.buttons[0][1]) : null;
     // the swipe arrow is worked out before the card is emptied: an empty card lets the stage grow for a moment, and
     // the arrow would be measured on that passing layout (design D1: text arrow and white dot disagreed)
     const w = parts.move ? swipeWords(parts.move) : null;
@@ -1125,6 +1160,8 @@
       b.append(el('div', 'big', w.big));
       b.append(el('div', 'sub', w.sub));
     }
+    if (parts.big) b.append(el('div', 'big', parts.big));
+    if (parts.sub) b.append(el('div', 'sub', parts.sub));
     if (parts.rest && parts.rest.length > 1) {
       const chips = el('div', 'cchips');
       parts.rest.slice(0, 14).forEach((m, i) => chips.append(el('span', 'cchip' + (i === 0 ? ' cur' : ''), m.replace("'", '′'))));
@@ -1134,17 +1171,19 @@
     }
     if (parts.buttons) {
       const row = el('div', 'cbtns');
-      for (const [label, fn, pri] of parts.buttons) { const btn = el('button', 'btn' + (pri ? ' pri lg' : ' small'), label); btn.onclick = fn; row.append(btn); }
+      for (const [label, fn, pri] of parts.buttons) { const btn = el('button', 'btn' + (pri ? ' pri lg' : ' small'), label); btn.onclick = guarded(fn); row.append(btn); }
       b.append(row);
     }
     view.setMarks(parts.gold || [], parts.turn || (parts.move ? layerOf(parts.move) : []));
-    view.setArrow(null);
+    view.setArrow(parts.arrow || null);           // a whole-cube turn: a curved arrow round the cube (no dot to follow)
     view.setHand(parts.move || null);
   }
   /** The one card under the cube: progress dots, one big instruction, one small line, one or two buttons. */
   let enterFn = null;
   function card(o) {
-    enterFn = o.enter !== undefined ? o.enter : (o.buttons && o.buttons.find((x) => x[2]) ? o.buttons.find((x) => x[2])[1] : null);
+    const pri = o.buttons && o.buttons.find((x) => x[2]);
+    armGuard(pri ? pri[0] : '', !!o.finish);
+    enterFn = guarded(o.enter !== undefined ? o.enter : (pri ? pri[1] : null));
     const b = box();
     b.textContent = '';
     b.hidden = false;
@@ -1167,12 +1206,12 @@
     if (o.sub) b.append(el('div', 'sub', o.sub));
     if (o.options) {
       const row = el('div', 'opts');
-      o.options.forEach(([label, fn, cls]) => { const x = el('button', 'opt' + (cls ? ' ' + cls : ''), label); x.onclick = fn; row.append(x); });
+      o.options.forEach(([label, fn, cls]) => { const x = el('button', 'opt' + (cls ? ' ' + cls : ''), label); x.onclick = guarded(fn); row.append(x); });
       b.append(row);
     }
     if (o.buttons) {
       const row = el('div', 'cbtns');
-      for (const [label, fn, pri] of o.buttons) { const x = el('button', 'btn' + (pri ? ' pri lg' : ''), label); x.onclick = fn; row.append(x); }
+      for (const [label, fn, pri] of o.buttons) { const x = el('button', 'btn' + (pri ? ' pri lg' : ''), label); x.onclick = guarded(fn); row.append(x); }
       b.append(row);
     }
     view.setMarks(o.gold || [], o.turn || (o.move ? layerOf(o.move) : []));
@@ -1198,6 +1237,9 @@
     for (let k = 0; k < 6; k++) if (goalMet(CQ.apply(s, l.alg))) return true;
     return false;
   }
+  /** The rest of this hint step is the lesson's algorithm, once or more (product's Run-card spec, round 2): lesson 8's
+      corners each get the Run card once the whole cube is turned, not only the last one. */
+  const runNext = (l, rest) => { const a = CQ.parse(l.alg); return rest.length >= a.length && rest.length % a.length === 0 && rest.every((m, i) => m === a[i % a.length]); };
 
   function coachUpdate() {
     if (!view || view.isBusy()) return;
@@ -1236,27 +1278,30 @@
     const entry = coach.plan.flat[k];
     const step = coach.plan.steps[entry.step];
     coach.target = step.piece || null;            // a new plan keeps pointing at this piece while it is not home
-    const restN = step.moves.slice(entry.j);
-    const rest = restN.map((m) => CQ.mapMove(m, n.M));
+    // the plan is written for the cube as the kid holds it, whole-cube turns included, so its moves are shown as they
+    // are; held another way than the plan there (on.turn), the card first asks for the turn that puts that right
+    const rest = on.turn ? [on.turn] : step.moves.slice(entry.j);
     // halfway through a half turn: the same card says "once more the same way", and the move counter stays put
     const now = on.half ? last : rest[0];
-    const left = on.half ? [CQ.mapMove(last, CQ.transpose(n.M)), ...restN.slice(1)] : restN;
+    const left = on.half ? [last, ...rest.slice(1)] : rest;
     let gold;
     if (step.stage === 'centres') { const tw = CQ.twists(n.state); gold = CQ.FACES.filter((f, i) => tw[i] !== '0').map((f) => view.state.cubies.indexOf(CQ.piece(view.state, f))); }
     else if (step.piece) gold = [view.state.cubies.indexOf(CQ.piece(view.state, step.piece))];
+    else if (CQ.isRot(now)) gold = [];
     else {
-      const after = CQ.apply(CQ.clone(n.state), left);
-      gold = after.cubies.map((c, i) => (c.p.join() !== n.state.cubies[i].p.join() || c.o.join() !== n.state.cubies[i].o.join() ? i : -1)).filter((i) => i >= 0 && n.state.cubies[i].home.filter((v) => v).length > 1);
+      const s0 = view.state, after = CQ.apply(CQ.clone(s0), left);
+      gold = after.cubies.map((c, i) => (c.p.join() !== s0.cubies[i].p.join() || c.o.join() !== s0.cubies[i].o.join() ? i : -1)).filter((i) => i >= 0 && s0.cubies[i].home.filter((v) => v).length > 1);
     }
     const goalText = t(UI.goalText[step.stage]).replace('%p', step.piece ? piecePhrase(step.piece) : '');
     // a Run task ("Press Run until the corner drops in"): the card's main button is Run, as the goal says, whenever
     // Run gets there from here. After a swipe by hand that Run would not finish, the next swipe shows, one at a time.
     const run = runTask(l);
-    if (run && runReaches(l)) {
+    if (run && !on.half && (runReaches(l) || runNext(l, rest))) {
       coachShow({ goal: (PATH.lessons[l.id] && t(PATH.lessons[l.id].task)) || '', title: t(UI.stage[step.stage]), text: goalText, gold, buttons: [[t(UI.run), () => runAlg(l.alg), true]] });
       pulse('#coach .btn.pri');
       return;
     }
+    if (CQ.isRot(now)) { coachTurn(l, step, now, on.turn ? 'back' : step.turn, goalText, gold); return; }
     coachShow({
       goal: (PATH.lessons[l.id] && t(PATH.lessons[l.id].task)) || '',
       title: t(UI.stage[step.stage]),
@@ -1267,6 +1312,28 @@
       gold,
       buttons: [[t(UI.doForMe), () => { if (!view.isBusy()) view.run([now], { auto: true }); }], [t(UI.doStep), () => { if (!view.isBusy()) view.run(on.half ? [now, ...rest.slice(1)] : rest, { auto: true }); }]],
     });
+  }
+  /** A whole-cube turn, as the lessons teach it: "turn the whole cube until its spot is at the front-right, then …".
+      A curved arrow round the cube shows the way; the big button turns it (so does the arrow key, where one does). */
+  const TURN_GLYPH = { y: '←', "y'": '→', y2: '← ←', x: '↑', "x'": '↓', x2: '↑ ↑', z: '↻', "z'": '↺', z2: '↻ ↻' };
+  function turnKey(mv) {
+    const inv = S.invert, base = { y: inv ? '→' : '←', "y'": inv ? '←' : '→', x: inv ? '↓' : '↑', "x'": inv ? '↑' : '↓' };
+    if (base[mv]) return base[mv];
+    return base[mv[0]] ? t(UI.keyTwice).replace('%k', base[mv[0]]) : null;   // y2, x2; z has no key
+  }
+  function coachTurn(l, step, mv, why, goalText, gold) {
+    const g = TURN_GLYPH[mv] || '', k = keysOn() ? turnKey(mv) : null;
+    coachShow({
+      goal: (PATH.lessons[l.id] && t(PATH.lessons[l.id].task)) || '',
+      title: t(UI.stage[step.stage]),
+      text: goalText,
+      big: t(UI.whole) + ' ' + g,
+      sub: [UI.turnWhy[why] ? t(UI.turnWhy[why]) : '', k ? t(UI.wholeKey).replace('%k', k) : ''].filter(Boolean).join(' '),
+      arrow: mv,
+      gold,
+      buttons: [[t(UI.whole) + ' ' + g, () => { if (!view.isBusy()) view.run([mv], { auto: true, who: 'kid' }); }, true]],
+    });
+    pulse('#coach .btn.pri');
   }
   function coachLesson(l) {
     const g = l.goal;
