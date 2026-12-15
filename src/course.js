@@ -141,11 +141,12 @@
           simin: L('Middle edges have no yellow. Find one on top and send it sideways into place.', 'لبه‌های میانی زرد ندارند. یکی را بالا پیدا کن و از پهلو بفرستش سرِ جایش.'),
           why: L(
             'U R U′ R′ U′ F′ U F is two halves. The first half (U R U′ R′) carries the edge away and opens the slot. The second half (U′ F′ U F) is the same trigger on the other side, which closes the slot and puts the first-layer corner back where it was. You are not destroying the first layer — you are borrowing from it and paying it back.',
-            'دنباله‌ی U R U′ R′ U′ F′ U F دو نیمه است. نیمه‌ی اول (U R U′ R′) لبه را می‌برد و خانه را باز می‌کند. نیمه‌ی دوم (U′ F′ U F) همان ماشه است از سمتِ دیگر، که خانه را می‌بندد و گوشه‌ی لایه‌ی اول را سرِ جایش برمی‌گرداند. لایه‌ی اول را خراب نمی‌کنی، از آن قرض می‌گیری و پس می‌دهی.'),
-          idea: L('Turn the whole cube so the edge’s slot is at the front-right. Turn the top until the edge’s front color sits over the matching front center. Then U R U′ R′ U′ F′ U F. Slot at the front-left? Use the mirror: U′ L′ U L U F U′ F′.', 'کلِ مکعب را بچرخان تا خانه‌ی لبه جلو-راست بیاید. بالا را بچرخان تا رنگِ جلوییِ لبه بالای مرکزِ هم‌رنگش در جلو بنشیند. بعد U R U′ R′ U′ F′ U F. خانه جلو-چپ است؟ قرینه‌اش را بزن: U′ L′ U L U F U′ F′.'),
-          doThis: L('Put this edge into the front-right slot.', 'این لبه را در خانه‌ی جلو-راست بگذار.'),
+            'دنباله‌ی U R U′ R′ U′ F′ U F دو نیمه است. نیمه‌ی اول (\u2066U R U′ R′\u2069) لبه را می‌برد و خانه را باز می‌کند. نیمه‌ی دوم (U′ F′ U F) همان ماشه است از سمتِ دیگر، که خانه را می‌بندد و گوشه‌ی لایه‌ی اول را سرِ جایش برمی‌گرداند. لایه‌ی اول را خراب نمی‌کنی، از آن قرض می‌گیری و پس می‌دهی.'),
+          idea: L('Turn the whole cube so the edge’s slot is at the front-right. Turn the top until the edge’s front color sits over the matching front center. Then U R U′ R′ U′ F′ U F. Slot at the front-left? Use the mirror: U′ L′ U L U F U′ F′.', 'کلِ مکعب را بچرخان تا خانه‌ی لبه جلو-راست بیاید. بالا را بچرخان تا رنگِ جلوییِ لبه بالای مرکزِ هم‌رنگش در جلو بنشیند. بعد U R U′ R′ U′ F′ U F. خانه جلو-چپ است؟ قرینه‌اش را بزن: \u2066U′ L′ U L U F U′ F′\u2069.'),
+          doThis: L('Turn the top until the edge’s front color sits over its center, then press Run.', 'بالا را بچرخان تا رنگِ جلوییِ لبه بالای مرکزِ هم‌رنگش بنشیند، بعد «اجرا» را بزن.'),
           alg: "U R U' R' U' F' U F",
-          setup: "F' U' F U R U R'",
+          // round 3: one turn of the top lines it up (a Run task: the insert is done by hand only in "Do it with me")
+          setup: "F' U' F U R U R' U2",
           goal: { kind: 'pieces', pieces: ['FR'] },
         },
         {
@@ -155,10 +156,12 @@
           why: L(
             'Turn the whole cube so the stuck edge’s slot is at the front-right, then run the insert once with any top edge: the stuck one pops up to the top, where you can see it. Taking a wrong piece out before putting the right one in is faster than trying to fix it in place — and it is the same lesson as the cross: going backwards on purpose.',
             'کلِ مکعب را بچرخان تا خانه‌ی لبه‌ی گیرکرده جلو-راست بیاید، بعد درج را یک بار با هر لبه‌ی بالایی اجرا کن: آن که گیر کرده می‌پرد بالا و می‌بینی‌اش. بیرون‌آوردنِ قطعه‌ی اشتباه پیش از گذاشتنِ درست، از تلاش برای تعمیرش سرِ جا سریع‌تر است؛ همان درسِ صلیب: عمداً عقب رفتن.'),
-          idea: L('Two layers done. From here on, everything happens on the yellow face.', 'دو لایه تمام. از این‌جا به بعد همه‌چیز رویِ وجهِ زرد اتفاق می‌افتد.'),
-          doThis: L('Finish both bottom layers.', 'هر دو لایه‌ی پایین را تمام کن.'),
+          idea: L('Pop it out, line it up, put it in: two layers done. From here on, everything happens on the yellow face.', 'بیرونش بیاور، هم‌راستایش کن، جایش بگذار: دو لایه تمام. از این‌جا به بعد همه‌چیز رویِ وجهِ زرد اتفاق می‌افتد.'),
+          doThis: L('Two edges are stuck the wrong way. Pop each one out with Run, line it up, then Run it in.', 'دو لبه وارونه گیر کرده‌اند. هرکدام را با «اجرا» بیرون بیاور، هم‌راستایش کن، بعد با «اجرا» جایش بینداز.'),
           alg: "U R U' R' U' F' U F",
-          setup: "U R U' R' U' F' U F U' R U' R' U' F' U F",
+          // round 3: a small puzzle, all of it with Run: the front-right edge and the back-right edge are both flipped in
+          // their slots (Run pops one, a top turn lines it up, Run puts it in: "⭐ 1 of 2"; then turn the whole cube for the other)
+          setup: "y U R U' R' U' F' U F U' R U' R' U' F' U F y' U R U' R' U' F' U F U' R U' R' U' F' U F",
           goal: { kind: 'pieces', pieces: ['DF', 'DR', 'DB', 'DL', 'DFR', 'DRB', 'DBL', 'DLF', 'FR', 'RB', 'BL', 'LF'] },
         },
       ],
